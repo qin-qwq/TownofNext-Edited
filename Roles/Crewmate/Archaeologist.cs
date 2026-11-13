@@ -24,7 +24,7 @@ internal class Archaeologist : RoleBase
     //==================================================================\\
 
     private static List<CustomRoles> addons = [];
-    private static readonly HashSet<byte> SlateRoles = [];
+    private static readonly Dictionary<byte, HashSet<byte>> SlateRoles = [];
     private static byte SlatePlayerId = byte.MaxValue;
     private static SystemTypes CurrentActiveSabotage = SystemTypes.Hallway;
 
@@ -80,9 +80,11 @@ internal class Archaeologist : RoleBase
         addons.Clear();
         addons.AddRange(GroupedAddons[AddonTypes.Helpful]);
         SlatePlayerId = byte.MaxValue;
+        SlateRoles.Clear();
     }
     public override void Add(byte playerId)
     {
+        SlateRoles[playerId] = [];
         if (AmongUsClient.Instance.AmHost)
         {
             _ = new LateTask(() =>
@@ -105,18 +107,22 @@ internal class Archaeologist : RoleBase
         RandomAntique();
     }
 
-    private static void SendRPC(PlayerControl pc)
+    private void SendRPC(PlayerControl pc)
     {
         if (!pc.IsNonHostModdedClient()) return;
-        var msg = new RpcSetArchaeologist(PlayerControl.LocalPlayer.NetId, FixNextSabo, AntiqueID, SlatePlayerId);
-        RpcUtils.LateBroadcastReliableMessage(msg);
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        writer.Write(FixNextSabo);
+        writer.Write(AntiqueID);
+        writer.Write(SlatePlayerId);
+        RpcUtils.LateBroadcastReliableMessage(new RpcSyncRoleSkill(PlayerControl.LocalPlayer.NetId, _Player.NetId, writer));
     }
-    public static void ReceiveRPC(MessageReader reader)
+
+    public override void ReceiveRPC(MessageReader reader, PlayerControl pc)
     {
         FixNextSabo = reader.ReadBoolean();
         AntiqueID = reader.ReadByte();
         SlatePlayerId = reader.ReadByte();
-        SlateRoles.Add(SlatePlayerId);
+        SlateRoles[pc.PlayerId].Add(SlatePlayerId);
     }
 
     public override void OnPet(PlayerControl pc)
@@ -262,12 +268,12 @@ internal class Archaeologist : RoleBase
                 break;
             case 13: // 真理石板 - 揭示一名玩家的真实身份
                 player.RpcGuardAndKill();
-                var pcList = Main.EnumerateAlivePlayerControls().Where(pc => pc.PlayerId != player.PlayerId && !pc.GetCustomRole().IsRevealingRole(pc)).ToList();
+                var pcList = Main.EnumerateAlivePlayerControls().Where(pc => pc.PlayerId != player.PlayerId && !pc.GetCustomRole().IsRevealingRole(pc) && !SlateRoles[player.PlayerId].Contains(pc.PlayerId)).ToList();
 
                 PlayerControl rp = pcList.RandomElement();
-                if (pcList.Any() && !SlateRoles.Contains(rp.PlayerId))
+                if (pcList.Any())
                 {
-                    SlateRoles.Add(rp.PlayerId);
+                    SlateRoles[player.PlayerId].Add(rp.PlayerId);
                     SlatePlayerId = rp.PlayerId;
                     SendRPC(player);
                 }
@@ -437,12 +443,12 @@ internal class Archaeologist : RoleBase
         }
         return true;
     }
-    public override bool KnowRoleTarget(PlayerControl seer, PlayerControl target) => seer.Is(CustomRoles.Archaeologist) && SlateRoles.Contains(target.PlayerId);
+    public override bool KnowRoleTarget(PlayerControl seer, PlayerControl target) => seer.Is(CustomRoles.Archaeologist) && SlateRoles[seer.PlayerId].Contains(target.PlayerId);
 
     public void RandomAntique()
     {
         var player = _Player;
-        if (!player.IsAlive() || player == null) return;
+        if (!player.IsAlive() || !player) return;
 
         var rand = IRandom.Instance;
         AntiqueID = (byte)rand.Next(1, 19);

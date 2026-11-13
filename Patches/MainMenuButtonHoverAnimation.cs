@@ -23,8 +23,6 @@ public class MainMenuButtonHoverAnimation
     private static void Start_Postfix(MainMenuManager __instance)
     {
         RefreshButtons(GameObject.Find("Main Buttons"));
-        RegisterButton(__instance.creditsButton);
-        RegisterButton(__instance.howToPlayButton);
         if (MainMenuManagerStartPatch.ToneLogo != null)
             RefreshButtons(MainMenuManagerStartPatch.ToneLogo.gameObject);
     }
@@ -33,7 +31,7 @@ public class MainMenuButtonHoverAnimation
     {
         if (obj == null) return;
         foreach (var button in obj.GetComponentsInChildren<PassiveButton>(true))
-            RegisterButton(button);
+            QueueButton(button);
     }
 
     public static void RegisterButton(PassiveButton button)
@@ -52,7 +50,7 @@ public class MainMenuButtonHoverAnimation
         button.OnClick.AddListener((Action)glass.Press);
     }
 
-    // Let callers finish changing the scale of dynamically created buttons first.
+    // Wait for the first layout pass and any caller changes before measuring a button.
     public static void QueueButton(PassiveButton button) => PendingButtons.Add(button);
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.LateUpdate)), HarmonyPostfix]

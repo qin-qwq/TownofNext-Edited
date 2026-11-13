@@ -300,7 +300,7 @@ internal class Pelican : RoleBase
     public override void SetAbilityButtonText(HudManager hud, byte playerId)
     {
         hud.KillButton.OverrideText(GetString("PelicanButtonText"));
-        hud.KillButton.SetUsesRemaining((int)playerId.GetAbilityUseLimit());
+        if (eatenList.TryGetValue(playerId, out var list)) hud.KillButton.SetUsesRemaining(list.Count);
     }
     public override Sprite GetKillButtonSprite(PlayerControl player, bool shapeshifting) => CustomButton.Get("Vulture");
 }

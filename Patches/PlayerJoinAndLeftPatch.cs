@@ -23,6 +23,7 @@ class OnGameJoinedPatch
 
     public static void Postfix(AmongUsClient __instance)
     {
+        CloudLobby.OnGameJoined();
         JoiningGame = true;
         while (!Options.IsLoaded) System.Threading.Tasks.Task.Delay(1);
         Logger.Info($"{__instance.GameId} Joining room - Room code: {GameCode.IntToGameName(AmongUsClient.Instance.GameId) ?? string.Empty}", "OnGameJoined");
@@ -186,6 +187,7 @@ class DisconnectInternalPatch
         RehostManager.OnDisconnectInternal(reason);
         DataFlagRateLimiter.DropQueue();
         GameModeBase.GetGameMode().GetGameModeClass().StopBeep();
+        CloudLobby.ResetLobbySharing();
     }
 }
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerJoined))]
@@ -317,7 +319,6 @@ public static class OnPlayerJoinedPatch
         {
             if (Main.SayStartTimes.ContainsKey(client.Id)) Main.SayStartTimes.Remove(client.Id);
             if (Main.SayBanwordsTimes.ContainsKey(client.Id)) Main.SayBanwordsTimes.Remove(client.Id);
-            //if (Main.newLobby && Options.ShareLobby.GetBool()) Cloud.ShareLobby();
 
             if (client.GetHashedPuid() != "" && Options.TempBanPlayersWhoKeepQuitting.GetBool()
                 && !BanManager.CheckAllowList(client.FriendCode) && !GameStates.IsLocalGame)

@@ -28,6 +28,9 @@ namespace TONE.Modules
         public PlayerControl playerControl;
         public Vector2 Position;
         private string Sprite;
+        private readonly HashSet<byte> HiddenPlayerIds = [];
+
+        public bool IsHiddenFor(PlayerControl player) => player && HiddenPlayerIds.Contains(player.PlayerId);
 
         private int SnapToSendFrameCount;
 
@@ -129,6 +132,8 @@ namespace TONE.Modules
 
         protected void Hide(IEnumerable<PlayerControl> players)
         {
+            if (!AmongUsClient.Instance.AmHost || !playerControl || players == null) return;
+
             int messages = 0;
 
             MessageWriter packedWriter = MessageWriter.Get(SendOption.Reliable);
@@ -140,6 +145,9 @@ namespace TONE.Modules
 
             foreach (PlayerControl player in players)
             {
+                if (!player) continue;
+                HiddenPlayerIds.Add(player.PlayerId);
+
                 if (packedWriter.Length > 500 || messages >= AmongUsClient.Instance.GetMaxMessagePackingLimit())
                 {
                     messages = 0;
@@ -179,7 +187,7 @@ namespace TONE.Modules
 
             if (player.AmOwner)
             {
-                _ = new LateTask(() => playerControl.transform.FindChild("Names").FindChild("NameText_TMP").gameObject.SetActive(false), 0.1f);
+                playerControl.transform.FindChild("Names").FindChild("NameText_TMP").gameObject.SetActive(false);
                 playerControl.Visible = false;
                 return false;
             }
@@ -253,6 +261,8 @@ namespace TONE.Modules
         protected void CreateNetObject(string sprite, Vector2 position, IEnumerable<PlayerControl> hideFrom = null, PlayerControl onlyVisibleTo = null)
         {
             if (GameStates.IsEnded || !AmongUsClient.Instance.AmHost) return;
+
+            hideFrom = hideFrom?.ToArray();
 
             Logger.Info($" Create Custom Net Object {GetType().Name} (ID {MaxId + 1}) at {position} - Time since game start: {Utils.TimeStamp - IntroCutsceneDestroyPatch.IntroDestroyTS}s", "CNO.CreateNetObject");
             Main.Instance.StartCoroutine(CoRoutine());
@@ -488,7 +498,7 @@ namespace TONE.Modules
                 while (GameStates.IsMeeting || ExileController.Instance || AntiBlackout.SkipTasks) yield return null;
                 if (GameStates.IsEnded || !GameStates.InGame || GameStates.IsLobby) yield break;
 
-                CreateNetObject(Sprite, Position);
+                CreateNetObject(Sprite, Position, Main.EnumeratePlayerControls().Where(IsHiddenFor));
             }
         }
 

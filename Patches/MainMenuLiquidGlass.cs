@@ -25,6 +25,8 @@ internal sealed class MainMenuLiquidGlass
         this.normal = normal;
         this.selected = selected;
         originalScale = button.transform.localScale;
+        button.activeTextColor = button.inactiveTextColor = Color.white;
+        if (button.buttonText != null) button.buttonText.color = Color.white;
     }
 
     public static MainMenuLiquidGlass Create(PassiveButton button)
@@ -54,8 +56,7 @@ internal sealed class MainMenuLiquidGlass
             Hovered = false;
             hover = press = 0f;
             button.transform.localScale = originalScale;
-            normal.Update(0f, null, 1f);
-            selected.Update(0f, null, 1f);
+            UpdateSurfaces(0f, null, 1f);
             return;
         }
 
@@ -74,29 +75,42 @@ internal sealed class MainMenuLiquidGlass
             screenPoint.z = camera.WorldToScreenPoint(button.transform.position).z;
             pointer = camera.ScreenToWorldPoint(screenPoint);
         }
-        normal.Update(hover, pointer, blend);
-        selected.Update(hover, pointer, blend);
+        UpdateSurfaces(hover, pointer, blend);
+    }
+
+    private void UpdateSurfaces(float hover, Vector3? pointer, float blend)
+    {
+        // Some mobile prefabs leave both state renderers enabled, or disable just the renderer.
+        // Draw one complete glass surface and keep its child effects in the same visible state.
+        bool showSelected = selected != normal && selected.IsVisible && (Hovered || !normal.IsVisible);
+        normal.Update(hover, pointer, blend, normal.IsVisible && !showSelected);
+        if (selected != normal) selected.Update(hover, pointer, blend, showSelected);
     }
 
     private sealed class Surface
     {
         private readonly SpriteRenderer body;
-        private readonly SpriteRenderer rim;
-        private readonly ClippedReflection reflection;
-        private readonly SpriteRenderer shadow;
+        private SpriteRenderer rim;
+        private ClippedReflection reflection;
+        private SpriteRenderer shadow;
         private readonly Vector2 size;
         private readonly Vector3 center;
         private readonly Color tint;
 
+        public bool IsVisible => body != null && body.enabled && body.gameObject.activeInHierarchy;
+
         public Surface(SpriteRenderer renderer)
         {
             body = renderer;
-            size = renderer.drawMode == SpriteDrawMode.Simple ? (Vector2)renderer.sprite.bounds.size : renderer.size;
-            center = renderer.localBounds.center;
+            var bounds = renderer.localBounds;
+            size = (Vector2)bounds.size;
+            center = bounds.center;
             tint = Color.Lerp(new Color(0.62f, 0.78f, 0.91f), renderer.color, 0.18f);
             var sprites = GetSprites(size);
-            // Retain off-center pivots used by the game's left-aligned menu buttons.
-            var pivot = renderer.sprite.pivot / renderer.sprite.rect.size;
+            // Packed mobile sprites can have bounds different from their untrimmed sprite rect.
+            // Derive the new pivot from the visible bounds, so the body and all overlays agree.
+            var pivot = new Vector2(0.5f - center.x * (renderer.flipX ? -1f : 1f) / size.x,
+                0.5f - center.y * (renderer.flipY ? -1f : 1f) / size.y);
             if (!PivotSprites.TryGetValue((sprites.Body, pivot), out var bodySprite))
             {
                 bodySprite = Sprite.Create(sprites.Body.texture, sprites.Body.rect, pivot,
@@ -108,20 +122,41 @@ internal sealed class MainMenuLiquidGlass
             body.drawMode = SpriteDrawMode.Sliced;
             body.size = size;
 
-            shadow = AddLayer("TONEGlassShadow", sprites.Shadow, center + new Vector3(0f, -0.025f, 0.025f), size + new Vector2(0.06f, 0.06f));
-            rim = AddLayer("TONEGlassRim", sprites.Rim, center + new Vector3(0f, 0f, -0.002f), size);
-            var reflectionLayer = AddLayer("TONEGlassReflection", GetReflectionSprite(), center + new Vector3(0f, 0f, -0.004f), size * 0.65f);
-            reflection = new(reflectionLayer, size, center, sprites.Body.border.x / PixelsPerUnit);
-            Update(0f, null, 1f);
+            EnsureLayers();
+            Update(0f, null, 1f, false);
+        }
+
+        private void EnsureLayers()
+        {
+            // Reuse layers on styled clones or shared state renderers; never destroy another
+            // surface's live renderers. Recreate individual effects if the game removes them.
+            if (shadow == null || rim == null || reflection == null || reflection.Renderer == null)
+            {
+                var sprites = GetSprites(size);
+                if (shadow == null)
+                    shadow = AddLayer("TONEGlassShadow", sprites.Shadow, center + new Vector3(0f, -0.025f, 0.025f), size + new Vector2(0.06f, 0.06f));
+                if (rim == null)
+                    rim = AddLayer("TONEGlassRim", sprites.Rim, center + new Vector3(0f, 0f, -0.002f), size);
+                if (reflection == null || reflection.Renderer == null)
+                {
+                    reflection?.Dispose();
+                    var layer = AddLayer("TONEGlassReflection", GetReflectionSprite(), center + new Vector3(0f, 0f, -0.004f), size * 0.65f);
+                    reflection = new(layer, size, center, sprites.Body.border.x / PixelsPerUnit);
+                }
+            }
         }
 
         private SpriteRenderer AddLayer(string name, Sprite sprite, Vector3 position, Vector2 dimensions)
         {
-            var obj = new GameObject(name);
+            var existing = body.transform.Find(name);
+            var obj = existing != null ? existing.gameObject : new GameObject(name);
             obj.layer = body.gameObject.layer;
             obj.transform.SetParent(body.transform, false);
             obj.transform.localPosition = position;
-            var renderer = obj.AddComponent<SpriteRenderer>();
+            obj.transform.localRotation = Quaternion.identity;
+            obj.transform.localScale = Vector3.one;
+            var renderer = obj.GetComponent<SpriteRenderer>();
+            if (renderer == null) renderer = obj.AddComponent<SpriteRenderer>();
             renderer.sharedMaterial = body.sharedMaterial;
             renderer.sortingLayerID = body.sortingLayerID;
             renderer.sortingOrder = body.sortingOrder;
@@ -132,17 +167,28 @@ internal sealed class MainMenuLiquidGlass
             return renderer;
         }
 
-        public void Update(float hover, Vector3? pointer, float blend)
+        public void Update(float hover, Vector3? pointer, float blend, bool visible)
         {
-            body.color = new(tint.r, tint.g, tint.b, Mathf.Lerp(0.76f, 0.96f, hover));
+            if (body == null) return;
+            EnsureLayers();
+            body.color = new(tint.r, tint.g, tint.b, visible ? Mathf.Lerp(0.76f, 0.96f, hover) : 0f);
             rim.color = new(0.88f, 0.96f, 1f, Mathf.Lerp(0.58f, 0.95f, hover));
             shadow.color = new(0.02f, 0.04f, 0.09f, Mathf.Lerp(0.3f, 0.42f, hover));
             reflection.Renderer.color = new(0.91f, 0.98f, 1f, Mathf.Lerp(0.14f, 0.36f, hover));
+            SetLayerVisible(rim, visible);
+            SetLayerVisible(shadow, visible);
+            SetLayerVisible(reflection.Renderer, visible);
+            if (!visible) return;
 
             var local = pointer.HasValue ? body.transform.InverseTransformPoint(pointer.Value) : center;
             var target = new Vector2(Mathf.Clamp(local.x - center.x, -size.x * 0.5f, size.x * 0.5f),
                 Mathf.Clamp(local.y - center.y, -size.y * 0.5f, size.y * 0.5f));
             reflection.Update(target, blend);
+        }
+
+        private static void SetLayerVisible(SpriteRenderer layer, bool visible)
+        {
+            if (layer != null && layer.gameObject.activeSelf != visible) layer.gameObject.SetActive(visible);
         }
 
         public void Dispose() => reflection.Dispose();

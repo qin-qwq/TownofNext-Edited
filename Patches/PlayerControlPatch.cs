@@ -831,7 +831,10 @@ class ShapeshiftPatch
     {
         // Set CNO name visible for modded clients after shapeshift
         if (__instance.PlayerId >= 254)
-            __instance.transform.FindChild("Names").FindChild("NameText_TMP").gameObject.SetActive(true);
+        {
+            var visible = !CustomNetObject.AllObjects.Any(cno => cno.playerControl == __instance && cno.IsHiddenFor(PlayerControl.LocalPlayer));
+            __instance.transform.FindChild("Names").FindChild("NameText_TMP").gameObject.SetActive(visible);
+        }
     }
 }
 
@@ -2350,6 +2353,8 @@ class PlayerControlSetRolePatch
                 {
                     GhostRoles[seer] = RoleTypes.CrewmateGhost;
                 }
+
+                if (target.Is(CustomRoles.EvilSpirit)) GhostRoles[seer] = RoleTypes.GuardianAngel;
             }
             // If all players see player as Influencer
             if (GhostRoles.All(kvp => kvp.Value == RoleTypes.SpiritGuide))

@@ -19,7 +19,7 @@ namespace TONE;
 
 
 [Obfuscation(Exclude = true)]
-public enum CustomRPC : byte // 177/255 USED
+public enum CustomRPC : byte // 176/255 USED
 {
     // RpcCalls can increase with each AU version
     // On version 2026.9.29 the last id in RpcCalls: 67
@@ -93,7 +93,6 @@ public enum CustomRPC : byte // 177/255 USED
     SetInspectorLimit,
     KeeperRPC,
     SetAlchemistTimer,
-    SetArchaeologist,
     UndertakerLocationSync,
     LightningSetGhostPlayer,
     SetConsigliere,
@@ -652,9 +651,6 @@ internal class RPCHandlerPatch
                     break;
                 case CustomRPC.SetAlchemistTimer:
                     Alchemist.ReceiveRPC(reader);
-                    break;
-                case CustomRPC.SetArchaeologist:
-                    Archaeologist.ReceiveRPC(reader);
                     break;
                 case CustomRPC.SetConsigliere:
                     Consigliere.ReceiveRPC(reader);

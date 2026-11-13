@@ -341,6 +341,8 @@ public static class AntiBlackout
                     if (target.HasGhostRole()) changedRoleType = target.GetCustomRole().GetRoleTypes();
                     else if (target.Is(Custom_Team.Impostor) || target.HasDesyncRole()) changedRoleType = RoleTypes.ImpostorGhost;
                     else changedRoleType = RoleTypes.CrewmateGhost;
+
+                    if (target.Is(CustomRoles.EvilSpirit)) changedRoleType = RoleTypes.GuardianAngel;
                 }
                 else
                 {

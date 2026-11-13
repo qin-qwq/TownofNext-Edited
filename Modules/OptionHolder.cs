@@ -195,6 +195,9 @@ public static class Options
     public static OptionItem MaxSpiltReliableDataFlagPerSecond;
     public static OptionItem MaxSpiltNoneDataFlagPerSecond;
 
+    public static OptionItem ShareLobby;
+    public static OptionItem ShareLobbyMinPlayer;
+
     public static OptionItem GradientTagsOpt;
     public static OptionItem EnableKillerLeftCommand;
     public static OptionItem ShowMadmatesInLeftCommand;
@@ -1239,6 +1242,12 @@ public static class Options
             .SetValueFormat(OptionFormat.Pieces)
             .SetParent(BypassRateLimitAC);
 
+        ShareLobby = BooleanOptionItem.Create(61005, "ShareLobby", false, TabGroup.SystemSettings, false)
+            .SetHeader(true);
+        ShareLobbyMinPlayer = IntegerOptionItem.Create(61006, "ShareLobbyMinPlayer", new(4, 15, 1), 4, TabGroup.SystemSettings, false)
+            .SetParent(ShareLobby)
+            .SetValueFormat(OptionFormat.Players);
+
         GradientTagsOpt = BooleanOptionItem.Create(60031, "EnableGadientTags", false, TabGroup.SystemSettings, false)
             .SetHeader(true);
         EnableKillerLeftCommand = BooleanOptionItem.Create(60040, "EnableKillerLeftCommand", true, TabGroup.SystemSettings, false)
@@ -1289,8 +1298,8 @@ public static class Options
             .SetValueFormat(OptionFormat.Times)
             .SetParent(TempBanPlayersWhoKeepQuitting);
         ApplyVipList = BooleanOptionItem.Create(60090, "ApplyVipList", true, TabGroup.SystemSettings, false).SetHeader(true);
-        ApplyDenyNameList = BooleanOptionItem.Create(60100, "ApplyDenyNameList", true, TabGroup.SystemSettings, true);
-        ApplyBanList = BooleanOptionItem.Create(60110, "ApplyBanList", true, TabGroup.SystemSettings, true);
+        ApplyDenyNameList = BooleanOptionItem.Create(60100, "ApplyDenyNameList", true, TabGroup.SystemSettings, false);
+        ApplyBanList = BooleanOptionItem.Create(60110, "ApplyBanList", true, TabGroup.SystemSettings, false);
         ApplyModeratorList = BooleanOptionItem.Create(60120, "ApplyModeratorList", true, TabGroup.SystemSettings, false);
         AllowSayCommand = BooleanOptionItem.Create(60121, "AllowSayCommand", true, TabGroup.SystemSettings, false)
             .SetParent(ApplyModeratorList);
@@ -1355,7 +1364,7 @@ public static class Options
         AutoDisplayLastResult = BooleanOptionItem.Create(60290, "AutoDisplayLastResult", true, TabGroup.SystemSettings, false)
             .HideInHnS();
 
-        SuffixMode = StringOptionItem.Create(60300, "SuffixMode", suffixModes, 0, TabGroup.SystemSettings, true)
+        SuffixMode = StringOptionItem.Create(60300, "SuffixMode", suffixModes, 0, TabGroup.SystemSettings, false)
             .SetHeader(true);
         HideHostText = BooleanOptionItem.Create(60311, "HideHostText", false, TabGroup.SystemSettings, false);
         HideAllTagsAndText = BooleanOptionItem.Create(60312, "HideAllTagsAndText", false, TabGroup.SystemSettings, false);
@@ -1387,7 +1396,7 @@ public static class Options
              .SetGameMode(CustomGameMode.Standard)
              .SetColor(Color.red);*/
 
-        RoleAssigningAlgorithm = StringOptionItem.Create(60400, "RoleAssigningAlgorithm", roleAssigningAlgorithms, 3, TabGroup.SystemSettings, true)
+        RoleAssigningAlgorithm = StringOptionItem.Create(60400, "RoleAssigningAlgorithm", roleAssigningAlgorithms, 3, TabGroup.SystemSettings, false)
             .RegisterUpdateValueEvent((object obj, OptionItem.UpdateValueEventArgs args) => IRandom.SetInstanceById(args.CurrentValue))
             .SetHeader(true);
         KPDCamouflageMode = StringOptionItem.Create(60410, "KPDCamouflageMode", CamouflageMode, 0, TabGroup.SystemSettings, false)

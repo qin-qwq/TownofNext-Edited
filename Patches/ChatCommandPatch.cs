@@ -2391,6 +2391,11 @@ internal class ChatCommands
         {
             countdown = int.Parse(subArgs);
         }
+        if ((countdown < 0 || countdown > 99) && player.IsHost())
+        {
+            Utils.SendMessage(string.Format(GetString("StartCommandInvalidCountdown"), 0, 99), player.PlayerId);
+            return;
+        }
         if ((countdown < Options.StartCommandMinCountdown.CurrentValue || countdown > Options.StartCommandMaxCountdown.CurrentValue) && !player.IsHost())
         {
             Utils.SendMessage(string.Format(GetString("StartCommandInvalidCountdown"), Options.StartCommandMinCountdown.CurrentValue, Options.StartCommandMaxCountdown.CurrentValue), player.PlayerId);
