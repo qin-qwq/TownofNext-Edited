@@ -261,7 +261,7 @@ internal class Sniper : RoleBase
     {
         if (UsePhantomBasis.GetBool())
         {
-            OnAbility(shapeshifter);
+            if (shapeshifting) OnAbility(shapeshifter);
             return;
         }
         var sniper = shapeshifter;

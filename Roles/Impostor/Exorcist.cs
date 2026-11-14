@@ -137,8 +137,8 @@ internal class Exorcist : RoleBase
         }
         player.SetDeathReason(PlayerState.DeathReason.Exorcised);
         player.SetRealKiller(ExorcistPlayer);
-        GuessManager.RpcGuesserMurderPlayer(player);
         Main.PlayersDiedInMeeting.Add(player.PlayerId);
+        GuessManager.RpcGuesserMurderPlayer(player);
         MurderPlayerPatch.AfterPlayerDeathTasks(player, PlayerControl.LocalPlayer, true);
         Utils.SendMessage(string.Format(GetString("ExorcistKill"), player.name.RemoveHtmlTags()));
         Exorcist exorcist = (Exorcist)ExorcistPlayer.GetRoleClass();

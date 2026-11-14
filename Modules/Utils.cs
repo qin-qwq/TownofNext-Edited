@@ -2529,14 +2529,11 @@ public static class Utils
                             // ========= Only During Meeting =========
                             if (isForMeeting)
                             {
-                                if (isForMeeting)
+                                if (seer.IsAlive() && target.IsAlive() && CanSeeTargetId(seer))
                                 {
-                                    if (seer.IsAlive() && target.IsAlive() && CanSeeTargetId(seer))
-                                    {
-                                        var GetTragetId = ColorString(GetRoleColor(seer.GetCustomRole()), target.GetVisiblePlayerId().ToString()) + " " + TargetPlayerName;
+                                    var GetTragetId = ColorString(GetRoleColor(seer.GetCustomRole()), target.GetVisiblePlayerId().ToString()) + " " + TargetPlayerName;
 
-                                        TargetPlayerName = GetTragetId;
-                                    }
+                                    TargetPlayerName = GetTragetId;
                                 }
                             }
 

@@ -480,10 +480,9 @@ class CheckForEndVotingPatch
                 wasOverruled = true;
                 tie = false;
                 overruleNonce = winningOverrule.OverruleNonce;
-                exiledPlayer = overruledInfo.Object.IsPlayerCrewmateTeam() || overruledInfo.Object.Is(CustomRoles.Trickster) ? judgeInfo : overruledInfo;
+                exiledPlayer = JudgeTONE.CanTrialTarget(overruledInfo.Object) ? overruledInfo : judgeInfo;
                 exileId = exiledPlayer.PlayerId;
                 if (judgeInfo.Object) judgeInfo.Object.RpcRemoveAbilityUse();
-                if (!judgeInfo.IsHost()) JudgeTONE.playerIdList.Add(judgeInfo.PlayerId);
                 Logger.Info($"The Judge has spoken! Exiled: {exiledPlayer.PlayerId}", "Judge");
             }
             //RPC

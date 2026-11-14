@@ -462,11 +462,11 @@ public static class GuessManager
                     {
                         dp.SetDeathReason(PlayerState.DeathReason.Gambled);
                         dp.SetRealKiller(pc);
+                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         RpcGuesserMurderPlayer(dp);
 
                         if (dp == pc) GuessMaster.OnGuess(role, isMisguess: true, dp: dp);
 
-                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         MurderPlayerPatch.AfterPlayerDeathTasks(pc, dp, true);
 
                         _ = new LateTask(() => { Utils.SendMessage(string.Format(GetString("GuessKill"), Name), 255, Utils.ColorString(Utils.GetRoleColor(CustomRoles.NiceGuesser), GetString("GuessKillTitle")), true); }, 0.6f, "Guess Msg");

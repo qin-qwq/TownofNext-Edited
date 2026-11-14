@@ -267,9 +267,9 @@ internal class Councillor : RoleBase
                     {
                         dp.SetDeathReason(PlayerState.DeathReason.Trialed);
                         dp.SetRealKiller(pc);
+                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         GuessManager.RpcGuesserMurderPlayer(dp);
 
-                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         MurderPlayerPatch.AfterPlayerDeathTasks(pc, dp, true);
 
                         _ = new LateTask(() =>

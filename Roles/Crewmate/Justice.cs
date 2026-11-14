@@ -205,7 +205,6 @@ internal class Justice : RoleBase
                     pc.ShowInfoMessage(isUI, GetString("GuessSolsticer"));
                     return true;
                 }
-                else if (target.Is(CustomRoles.Admired) && !CanTrialAdmired.GetBool()) JusticeSuicide = true;
                 else if (target.IsTransformedNeutralApocalypse()) JusticeSuicide = true;
                 else if (Medic.IsProtected(target.PlayerId) && !Medic.GuesserIgnoreShield.GetBool())
                 {
@@ -221,6 +220,7 @@ internal class Justice : RoleBase
                 else if (target.Is(CustomRoles.Trickster)) JusticeSuicide = true;
                 else if (target.Is(CustomRoles.Rascal)) JusticeSuicide = false;
                 else if (target.Is(CustomRoles.Narc)) JusticeSuicide = true;
+                else if (target.Is(CustomRoles.Admired) && !CanTrialAdmired.GetBool()) JusticeSuicide = true;
                 else if ((target.Is(CustomRoles.Sidekick) || target.Is(CustomRoles.Recruit)) && CanTrialSidekick.GetBool()) JusticeSuicide = false;
                 else if ((target.GetCustomRole().IsMadmate() || target.Is(CustomRoles.Madmate)) && CanTrialMadmate.GetBool()) JusticeSuicide = false;
                 else if (target.Is(CustomRoles.Infected) && CanTrialInfected.GetBool()) JusticeSuicide = false;
@@ -256,9 +256,9 @@ internal class Justice : RoleBase
                     {
                         dp.SetDeathReason(PlayerState.DeathReason.Trialed);
                         dp.SetRealKiller(pc);
+                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         GuessManager.RpcGuesserMurderPlayer(dp);
 
-                        Main.PlayersDiedInMeeting.Add(dp.PlayerId);
                         MurderPlayerPatch.AfterPlayerDeathTasks(pc, dp, true);
 
                         _ = new LateTask(() => { SendMessage(string.Format(GetString("Justice_TrialKill"), Name), 255, ColorString(GetRoleColor(CustomRoles.Justice), GetString("Justice_TrialKillTitle")), true); }, 0.6f, "Guess Msg");

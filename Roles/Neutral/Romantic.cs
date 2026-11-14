@@ -262,8 +262,8 @@ internal class Romantic : RoleBase
             {
                 if (!DisableKillAnimationOnGuess.GetBool()) CustomSoundsManager.RPCPlayCustomSoundAll("Gunfire");
                 pc.SetRealKiller(pc);
-                GuessManager.RpcGuesserMurderPlayer(pc);
                 Main.PlayersDiedInMeeting.Add(pc.PlayerId);
+                GuessManager.RpcGuesserMurderPlayer(pc);
                 MurderPlayerPatch.AfterPlayerDeathTasks(pc, pc, true);
             }
             return;

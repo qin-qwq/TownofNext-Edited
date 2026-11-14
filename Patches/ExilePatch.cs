@@ -210,8 +210,6 @@ class ExileControllerWrapUpPatch
 
                 Main.AfterMeetingDeathPlayers.Clear();
 
-                Lovers.IsLoversDead = false;
-
                 Utils.AfterMeetingTasks();
                 Utils.SyncAllSettings();
                 Utils.CheckAndSetVentInteractions();

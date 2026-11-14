@@ -924,7 +924,7 @@ public static class RpcSetRoleReplacer
             else
             {
                 selfRoleTypes = RoleClass.ThisRoleBase.GetRoleTypesDirect();
-                if (JudgeTONE.playerIdList.Contains(target.PlayerId)) selfRoleTypes = RoleTypes.Crewmate;
+                if (target.MainRole == CustomRoles.JudgeTONE && target.PlayerId.GetAbilityUseLimit() < 1) selfRoleTypes = RoleTypes.Crewmate;
             }
 
             foreach (var seer in Main.PlayerStates.Values)

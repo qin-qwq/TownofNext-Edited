@@ -11,11 +11,13 @@ internal sealed class MainMenuLiquidGlass
     private static readonly Dictionary<(Sprite, Vector2), Sprite> PivotSprites = new();
     private static Sprite reflectionSprite;
     private readonly PassiveButton button;
-    private readonly Vector3 originalScale;
+    private Vector3 layoutScale;
+    private Vector3 appliedScale;
     private readonly Surface normal;
     private readonly Surface selected;
     private float hover;
     private float press;
+    private float animationScale = 1f;
 
     public bool Hovered { get; set; }
 
@@ -24,7 +26,7 @@ internal sealed class MainMenuLiquidGlass
         this.button = button;
         this.normal = normal;
         this.selected = selected;
-        originalScale = button.transform.localScale;
+        layoutScale = appliedScale = button.transform.localScale;
         button.activeTextColor = button.inactiveTextColor = Color.white;
         if (button.buttonText != null) button.buttonText.color = Color.white;
     }
@@ -51,11 +53,19 @@ internal sealed class MainMenuLiquidGlass
 
     public void Update(Camera camera, bool useMouse)
     {
+        if (button == null) return;
+
+        // The game's aspect layout can change the scale after registration or on resize.
+        // Keep that layout scale separate from the hover/press multiplier we apply.
+        var currentScale = button.transform.localScale;
+        if (currentScale != appliedScale) layoutScale = currentScale;
+
         if (!button.gameObject.activeInHierarchy || !button.enabled)
         {
             Hovered = false;
             hover = press = 0f;
-            button.transform.localScale = originalScale;
+            animationScale = 1f;
+            button.transform.localScale = appliedScale = layoutScale;
             UpdateSurfaces(0f, null, 1f);
             return;
         }
@@ -65,8 +75,9 @@ internal sealed class MainMenuLiquidGlass
         press = Mathf.MoveTowards(press, 0f, Time.unscaledDeltaTime * 5f);
         float held = useMouse && Hovered && Input.GetMouseButton(0) ? 1f : 0f;
         float scale = 1f + hover * 0.025f - Mathf.Max(press, held) * 0.045f;
-        button.transform.localScale = Vector3.Lerp(button.transform.localScale,
-            new(originalScale.x * scale, originalScale.y * scale, originalScale.z), blend);
+        animationScale = Mathf.Lerp(animationScale, scale, blend);
+        button.transform.localScale = appliedScale = new(layoutScale.x * animationScale,
+            layoutScale.y * animationScale, layoutScale.z);
 
         Vector3? pointer = null;
         if (useMouse && Hovered && camera != null)
@@ -93,8 +104,8 @@ internal sealed class MainMenuLiquidGlass
         private SpriteRenderer rim;
         private ClippedReflection reflection;
         private SpriteRenderer shadow;
-        private readonly Vector2 size;
-        private readonly Vector3 center;
+        private Vector2 size;
+        private Vector3 center;
         private readonly Color tint;
 
         public bool IsVisible => body != null && body.enabled && body.gameObject.activeInHierarchy;
@@ -102,15 +113,33 @@ internal sealed class MainMenuLiquidGlass
         public Surface(SpriteRenderer renderer)
         {
             body = renderer;
-            var bounds = renderer.localBounds;
+            tint = Color.Lerp(new Color(0.62f, 0.78f, 0.91f), renderer.color, 0.18f);
+            ApplyLayout(GetBounds());
+            Update(0f, null, 1f, false);
+        }
+
+        private Bounds GetBounds()
+        {
+            if (body.drawMode == SpriteDrawMode.Simple) return body.localBounds;
+
+            // Sliced renderers may not have refreshed localBounds yet in this layout pass.
+            // Their requested size and normalized pivot are the authoritative geometry.
+            var dimensions = body.size;
+            var pivot = body.sprite.pivot / body.sprite.rect.size;
+            var position = new Vector3((0.5f - pivot.x) * dimensions.x * (body.flipX ? -1f : 1f),
+                (0.5f - pivot.y) * dimensions.y * (body.flipY ? -1f : 1f), 0f);
+            return new(position, new Vector3(dimensions.x, dimensions.y, 0f));
+        }
+
+        private void ApplyLayout(Bounds bounds)
+        {
             size = (Vector2)bounds.size;
             center = bounds.center;
-            tint = Color.Lerp(new Color(0.62f, 0.78f, 0.91f), renderer.color, 0.18f);
             var sprites = GetSprites(size);
             // Packed mobile sprites can have bounds different from their untrimmed sprite rect.
             // Derive the new pivot from the visible bounds, so the body and all overlays agree.
-            var pivot = new Vector2(0.5f - center.x * (renderer.flipX ? -1f : 1f) / size.x,
-                0.5f - center.y * (renderer.flipY ? -1f : 1f) / size.y);
+            var pivot = new Vector2(0.5f - center.x * (body.flipX ? -1f : 1f) / size.x,
+                0.5f - center.y * (body.flipY ? -1f : 1f) / size.y);
             if (!PivotSprites.TryGetValue((sprites.Body, pivot), out var bodySprite))
             {
                 bodySprite = Sprite.Create(sprites.Body.texture, sprites.Body.rect, pivot,
@@ -122,8 +151,11 @@ internal sealed class MainMenuLiquidGlass
             body.drawMode = SpriteDrawMode.Sliced;
             body.size = size;
 
+            // All layers and the clipped highlight must use the same current bounds.
+            reflection?.Dispose();
+            reflection = null;
+            shadow = rim = null;
             EnsureLayers();
-            Update(0f, null, 1f, false);
         }
 
         private void EnsureLayers()
@@ -170,6 +202,8 @@ internal sealed class MainMenuLiquidGlass
         public void Update(float hover, Vector3? pointer, float blend, bool visible)
         {
             if (body == null) return;
+            var bounds = GetBounds();
+            if ((Vector2)bounds.size != size || bounds.center != center) ApplyLayout(bounds);
             EnsureLayers();
             body.color = new(tint.r, tint.g, tint.b, visible ? Mathf.Lerp(0.76f, 0.96f, hover) : 0f);
             rim.color = new(0.88f, 0.96f, 1f, Mathf.Lerp(0.58f, 0.95f, hover));

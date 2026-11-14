@@ -117,19 +117,13 @@ internal class CopyCat : RoleBase
             CustomRoles.Doomsayer or // CopyCat cannot guessed roles because he can be know others roles players
             CustomRoles.EvilGuesser or
             CustomRoles.NiceGuesser or
-            CustomRoles.Famine;
+            CustomRoles.Famine or
+            CustomRoles.Balancer;
     }
 
     public override bool ForcedCheckMurderAsKiller(PlayerControl killer, PlayerControl target)
     {
         CustomRoles role = target.Is(CustomRoles.Narc) ? CustomRoles.Sheriff : target.GetCustomRole();
-        if (BlackList(role))
-        {
-            killer.Notify(GetString("CopyCatCanNotCopy"));
-            killer.ResetKillCooldown();
-            killer.SetKillCooldown();
-            return false;
-        }
         if (CopyCrewVar.GetBool())
         {
             role = role switch
@@ -180,9 +174,9 @@ internal class CopyCat : RoleBase
             };
         }
         // Copy random role
-        if (!role.IsCrewmate() && CopyCatFailedMode.GetInt() == 1) role = CustomRolesHelper.AllRoles.Where(role => role.IsEnable() && !role.IsAdditionRole() && role.IsCrewmate() && !BlackList(role)).ToList().RandomElement();
+        if ((!role.IsCrewmate() || BlackList(role)) && CopyCatFailedMode.GetInt() == 1) role = CustomRolesHelper.AllRoles.Where(role => role.IsEnable() && !role.IsAdditionRole() && role.IsCrewmate() && !BlackList(role)).ToList().RandomElement();
         if (Lich.IsCursed(target)) role = CustomRoles.Lich;
-        if (role.IsCrewmate() && (role.IsEnable() || !CopyOnlyEnabledRoles.GetBool()))
+        if (role.IsCrewmate() && (role.IsEnable() || !CopyOnlyEnabledRoles.GetBool()) && !BlackList(role))
         {
             if (role != CustomRoles.CopyCat)
             {
