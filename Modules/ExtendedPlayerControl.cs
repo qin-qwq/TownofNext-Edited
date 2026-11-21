@@ -226,9 +226,9 @@ static class ExtendedPlayerControl
     /// </summary>
     public static void RpcResetTasks(this PlayerControl player)
     {
-        if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || !player) return;
+        if (!GameStates.IsInGame || !player) return;
 
-        player.Data.RpcSetTasks(new Il2CppStructArray<byte>(0));
+        if (AmongUsClient.Instance.AmHost) player.Data.RpcSetTasks(new Il2CppStructArray<byte>(0));
         Main.PlayerStates[player.PlayerId].InitTask(player);
     }
     public static void RpcSetPetDesync(this PlayerControl player, string petId, PlayerControl seer)

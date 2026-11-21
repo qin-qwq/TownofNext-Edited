@@ -181,6 +181,8 @@ internal class ChatCommands
             new("DeleteMod", "{id}", Command.UsageLevels.Host, Command.UsageTimes.Always, DeleteModCommand, true, false, [GetString("CommandArgs.DeleteMod.Id")]),
             new("AddVIP", "{id}", Command.UsageLevels.Host, Command.UsageTimes.Always, AddVIPCommand, true, false, [GetString("CommandArgs.AddVIP.Id")]),
             new("DeleteVIP", "{id}", Command.UsageLevels.Host, Command.UsageTimes.Always, DeleteVIPCommand, true, false, [GetString("CommandArgs.DeleteVIP.Id")]),
+            new("AddTag", "{id} {color} {tag}", Command.UsageLevels.Host, Command.UsageTimes.Always, AddTagCommand, true, false, [GetString("CommandArgs.AddTag.Id"), GetString("CommandArgs.AddTag.Color"), GetString("CommandArgs.AddTag.Tag")]),
+            new("DeleteTag", "{id}", Command.UsageLevels.Host, Command.UsageTimes.Always, DeleteTagCommand, true, false, [GetString("CommandArgs.DeleteTag.Id")]),
             new("Colour", "{color}", Command.UsageLevels.Everyone, Command.UsageTimes.InLobby, ColourCommand, true, false, [GetString("CommandArgs.Colour.Color")]),
             new("Quit", "{id}", Command.UsageLevels.Everyone, Command.UsageTimes.Always, QuitCommand, true, false, [GetString("CommandArgs.Quit.Id")]),
             new("Xf", "", Command.UsageLevels.Everyone, Command.UsageTimes.InGame, XfCommand, true, false),
@@ -1782,6 +1784,104 @@ internal class ChatCommands
             string vipFriendCode11 = deleteVipPlayerId.FriendCode.ToString();
             File.WriteAllLines(vipFiles, File.ReadAllLines(vipFiles).Where(x => !x.Contains(vipFriendCode11)));
             Utils.SendMessage(GetString("PlayerDeleteFromVipList"), player.PlayerId);
+        }
+    }
+
+    private static void AddTagCommand(PlayerControl player, string text, string[] args)
+    {
+        if (args.Length < 4)
+        {
+            Utils.SendMessage(GetString("AddTagCommandUsage"), player.PlayerId);
+            return;
+        }
+
+        var subArgs = args.Length < 2 ? "" : args[1];
+        if (string.IsNullOrEmpty(subArgs) || !byte.TryParse(subArgs, out byte AddTagPlayerId))
+        {
+            Utils.SendMessage(GetString("CommandInvalidID"), player.PlayerId);
+            return;
+        }
+
+        if (AddTagPlayerId == 0)
+        {
+            Utils.SendMessage(GetString("TagCommandAddHost"), player.PlayerId);
+            return;
+        }
+
+        var addTagPlayerId = Utils.GetPlayerById(AddTagPlayerId);
+        if (!addTagPlayerId)
+        {
+            Utils.SendMessage(GetString("CommandInvalidID"), player.PlayerId);
+            return;
+        }
+
+        args[2] = args[2].TrimStart('#');
+        if (!Utils.CheckColorHex(args[2]))
+        {
+            Utils.SendMessage(GetString("TagCommandInvalidColor"), player.PlayerId);
+            return;
+        }
+
+        string tagName = string.Join(" ", args.Skip(3)).Trim();
+        if (string.IsNullOrWhiteSpace(tagName) || tagName.Contains('\r') || tagName.Contains('\n'))
+        {
+            Utils.SendMessage(GetString("AddTagCommandUsage"), player.PlayerId);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(addTagPlayerId.FriendCode))
+        {
+            Utils.SendMessage(GetString("TagCommandNoFriendCode"), player.PlayerId);
+            return;
+        }
+
+        if (addTagPlayerId)
+        {
+            if (!TagManager.AddTag(addTagPlayerId.FriendCode, tagName, args[2]))
+            {
+                Utils.SendMessage(GetString("PlayerAlreadyTagged"), player.PlayerId);
+                return;
+            }
+            Utils.SendMessage(GetString("PlayerTagAdded"), player.PlayerId);
+        }
+    }
+
+    private static void DeleteTagCommand(PlayerControl player, string text, string[] args)
+    {
+        var subArgs = args.Length < 2 ? "" : args[1];
+        if (string.IsNullOrEmpty(subArgs) || !byte.TryParse(subArgs, out byte DeleteTagPlayerId))
+        {
+            Utils.SendMessage(GetString("CommandInvalidID"), player.PlayerId);
+            return;
+        }
+
+        if (DeleteTagPlayerId == 0)
+        {
+            Utils.SendMessage(GetString("TagCommandDeleteHost"), player.PlayerId);
+            return;
+        }
+
+        var deleteTagPlayerId = Utils.GetPlayerById(DeleteTagPlayerId);
+        if (!deleteTagPlayerId)
+        {
+            Utils.SendMessage(GetString("CommandInvalidID"), player.PlayerId);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(deleteTagPlayerId.FriendCode))
+        {
+            Utils.SendMessage(GetString("TagCommandNoFriendCode"), player.PlayerId);
+            return;
+        }
+
+        if (deleteTagPlayerId)
+        {
+            if (!TagManager.DeleteTag(deleteTagPlayerId.FriendCode))
+            {
+                Utils.SendMessage(GetString("PlayerNotTagged"), player.PlayerId);
+                return;
+            }
+            Utils.SendMessage(GetString("PlayerTagDeleted"), player.PlayerId);
         }
     }
 

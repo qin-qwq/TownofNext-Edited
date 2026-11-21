@@ -58,7 +58,6 @@ internal class Imitator : RoleBase
             player.RpcSetCustomRole(role);
             if (player.IsHost()) player.RpcChangeRoleBasis(role);
             player.GetRoleClass()?.OnAdd(player.PlayerId);
-            player.RpcResetTasks();
             player.SyncSettings();
             ImitateRole[player.PlayerId] = CustomRoles.NotAssigned;
         }

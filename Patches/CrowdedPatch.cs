@@ -159,6 +159,27 @@ internal static class Crowded
         }
     }
 
+    [HarmonyPatch(typeof(CreateGameOptions), nameof(CreateGameOptions.UpdateServerText))]
+    public static class CreateGameOptions_UpdateServerText
+    {
+        public static void Postfix(CreateGameOptions __instance)
+        {
+            var capacity = __instance.capacityOption;
+            var limit = MaxPlayers;
+            capacity.ValidRange = new(4, limit);
+            if (capacity.Value > limit)
+            {
+                capacity.Value = limit;
+                var options = GameOptionsManager.Instance.CurrentGameOptions;
+                options.SetInt(Int32OptionNames.MaxPlayers, limit);
+                GameOptionsManager.Instance.GameHostOptions = options;
+                if (__instance.currentCrewSprites != null)
+                    __instance.SetCrewmateGraphic(limit - 1);
+            }
+            capacity.AdjustButtonsActiveState();
+        }
+    }
+
     [HarmonyPatch(typeof(ServerManager), nameof(ServerManager.SetRegion))]
     public static class ServerManager_SetRegion
     {

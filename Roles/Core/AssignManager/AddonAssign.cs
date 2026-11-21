@@ -164,6 +164,15 @@ public static class AddonAssign
             }
         }
 
+        // First assign the Guesser, then assign DoubleShot
+        var guesserIndex = addonsList.IndexOf(CustomRoles.Guesser);
+        var doubleShotIndex = addonsList.IndexOf(CustomRoles.DoubleShot);
+        if (doubleShotIndex >= 0 && guesserIndex > doubleShotIndex)
+        {
+            addonsList.RemoveAt(guesserIndex);
+            addonsList.Insert(doubleShotIndex, CustomRoles.Guesser);
+        }
+
         // Assign add-ons
         foreach (var addOn in addonsList.ToArray())
         {

@@ -943,6 +943,8 @@ public static class Utils
             return;
         }
 
+        var better = Options.UseBetterShowActiveRoles.GetBool();
+
         List<string> impsb = [];
         List<string> neutralsb = [];
         List<string> covenb = [];
@@ -966,7 +968,17 @@ public static class Utils
                     else if (mode.Contains(GetString("Chance0"))) mode = GetString("RoleOff");
                     else mode = GetString("RoleRate");
                 }
-                var roleDisplay = ColorString(GetRoleColor(role), $"{GetRoleName(role)}") + $": {mode} x{role.GetCount()}";
+                var roleDisplay = ColorString(GetRoleColor(role), $"{GetRoleName(role)}");
+
+                if (better)
+                {
+                    if (role.GetCount() > 1) roleDisplay += $" x{role.GetCount()}";
+                }
+                else
+                {
+                    roleDisplay += $": {mode} x{role.GetCount()}";
+                }
+
                 if (role.IsAdditionRole()) addonsb.Add(roleDisplay);
                 else if (role.IsCrewmate()) crewsb.Add(roleDisplay);
                 else if (role.IsImpostor() || role.IsMadmate()) impsb.Add(roleDisplay);
@@ -981,11 +993,11 @@ public static class Utils
         covenb.Sort();
         addonsb.Sort();
 
-        SendMessage(string.Join("\n", impsb), PlayerId, ColorString(GetRoleColor(CustomRoles.Impostor), GetString("ImpostorRoles")), ShouldSplit: true);
-        SendMessage(string.Join("\n", crewsb), PlayerId, ColorString(GetRoleColor(CustomRoles.Crewmate), GetString("CrewmateRoles")), ShouldSplit: true);
-        SendMessage(string.Join("\n", neutralsb), PlayerId, ColorString(new Color32(127, 140, 141, byte.MaxValue), GetString("NeutralRoles")), ShouldSplit: true);
-        SendMessage(string.Join("\n", covenb), PlayerId, ColorString(GetRoleColor(CustomRoles.Coven), GetString("CovenRoles")), ShouldSplit: true);
-        SendMessage(string.Join("\n", addonsb), PlayerId, ColorString(new Color32(255, 154, 206, byte.MaxValue), GetString("AddonRoles")), ShouldSplit: true);
+        SendMessage(string.Join(better ? ", " : "\n", impsb), PlayerId, ColorString(GetRoleColor(CustomRoles.Impostor), GetString("ImpostorRoles")), ShouldSplit: true);
+        SendMessage(string.Join(better ? ", " : "\n", crewsb), PlayerId, ColorString(GetRoleColor(CustomRoles.Crewmate), GetString("CrewmateRoles")), ShouldSplit: true);
+        SendMessage(string.Join(better ? ", " : "\n", neutralsb), PlayerId, ColorString(new Color32(127, 140, 141, byte.MaxValue), GetString("NeutralRoles")), ShouldSplit: true);
+        SendMessage(string.Join(better ? ", " : "\n", covenb), PlayerId, ColorString(GetRoleColor(CustomRoles.Coven), GetString("CovenRoles")), ShouldSplit: true);
+        SendMessage(string.Join(better ? ", " : "\n", addonsb), PlayerId, ColorString(new Color32(255, 154, 206, byte.MaxValue), GetString("AddonRoles")), ShouldSplit: true);
     }
     public static void ShowChildrenSettings(OptionItem option, ref StringBuilder sb, int deep = 0, bool command = false)
     {

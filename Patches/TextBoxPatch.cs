@@ -18,30 +18,21 @@ public static class TextBoxPatch
 
     public static void AddChars()
     {
-        TextBoxTMP.EmailChars.Add('<');
-        TextBoxTMP.EmailChars.Add('>');
-        TextBoxTMP.EmailChars.Add('"');
-        TextBoxTMP.EmailChars.Add('’');
-        TextBoxTMP.EmailChars.Add('`');
-        TextBoxTMP.EmailChars.Add('–');
-        TextBoxTMP.EmailChars.Add('—');
-        TextBoxTMP.EmailChars.Add('‐');
-        TextBoxTMP.EmailChars.Add('[');
-        TextBoxTMP.EmailChars.Add(']');
-        TextBoxTMP.EmailChars.Add('{');
-        TextBoxTMP.EmailChars.Add('}');
-        TextBoxTMP.EmailChars.Add('*');
-        TextBoxTMP.EmailChars.Add('|');
-        TextBoxTMP.EmailChars.Add('$');
-        TextBoxTMP.EmailChars.Add('€');
-        TextBoxTMP.EmailChars.Add('£');
-        TextBoxTMP.EmailChars.Add('¥');
-        TextBoxTMP.EmailChars.Add('₽');
-        TextBoxTMP.EmailChars.Add('，');
-        TextBoxTMP.EmailChars.Add('：');
-        TextBoxTMP.EmailChars.Add('！');
-        TextBoxTMP.EmailChars.Add('（');
-        TextBoxTMP.EmailChars.Add('）');
+        var allowedChars = TextBoxTMP.EmailChars;
+
+        for (int value = char.MinValue; value <= char.MaxValue; value++)
+        {
+            char c = (char)value;
+            if (c is '\b' or '\r' or '\n' or '[') continue;
+
+            allowedChars.Add(c);
+        }
+
+        foreach (var c in "\b\r\n[")
+        {
+            allowedChars.Remove(c);
+            TextBoxTMP.SymbolChars.Remove(c);
+        }
     }
 
     [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.Start))]

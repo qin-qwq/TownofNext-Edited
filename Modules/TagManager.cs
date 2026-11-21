@@ -42,6 +42,38 @@ public static class TagManager
         return reader.ReadToEnd();
     }
 
+    private static string FindTagFilePath(string friendCode)
+    {
+        if (!Directory.Exists(TAGS_FILE_PATH)) return null;
+
+        return Directory.GetDirectories(TAGS_FILE_PATH)
+            .Where(folder => !new[] { "MOD_TAGS", "VIP_TAGS", "SPONSOR_TAGS" }.Contains(Path.GetFileName(folder)))
+            .Concat([TAGS_FILE_PATH])
+            .Select(folder => Path.Combine(folder, $"{friendCode}.txt"))
+            .FirstOrDefault(File.Exists);
+    }
+
+    public static bool AddTag(string friendCode, string tagName, string tagColor)
+    {
+        if (FindTagFilePath(friendCode) != null) return false;
+
+        Directory.CreateDirectory(TAGS_FILE_PATH);
+        string tag = GetResourcesTxt("TONE.Resources.Config.TagTemplate.txt")
+            .Replace("TagColor: ", $"TagColor: {tagColor}")
+            .Replace("TagName: ", $"TagName: {tagName}");
+        File.WriteAllText(Path.Combine(TAGS_FILE_PATH, $"{friendCode}.txt"), tag);
+        return true;
+    }
+
+    public static bool DeleteTag(string friendCode)
+    {
+        string filePath = FindTagFilePath(friendCode);
+        if (filePath == null) return false;
+
+        File.Delete(filePath);
+        return true;
+    }
+
     // Check for the friend's tag file in any folder (not just in the root directory)
     public static bool CheckFriendCode(string friendCode, bool log = false)
     {

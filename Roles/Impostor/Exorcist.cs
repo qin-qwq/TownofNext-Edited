@@ -129,6 +129,7 @@ internal class Exorcist : RoleBase
 
     public static void ExorcisePlayer(PlayerControl player)
     {
+        if (!GameStates.InGame || GameStates.IsEnded) return;
         if (ExorcismEndOnKill.GetBool() && IsExorcismActive)
         {
             IsExorcismActive = false;
@@ -159,6 +160,8 @@ internal class Exorcist : RoleBase
 
         _ = new LateTask(() =>
         {
+            if (!GameStates.InGame || GameStates.IsEnded) return;
+
             IsExorcismActive = true;
             IsDelayActive = false;
             RPC.PlaySoundRPC(Sounds.SabotageSound, byte.MaxValue);

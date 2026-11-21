@@ -149,7 +149,7 @@ internal class ControllerManagerUpdatePatch
             {
                 if (GameStates.IsHideNSeek) return;
 
-                if (!PlayerControl.LocalPlayer.CanUseDev()) return;
+                if (!PlayerControl.LocalPlayer.Data.FriendCode.CanUseDev()) return;
 
                 if (GameStates.IsMeeting)
                 {

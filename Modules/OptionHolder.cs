@@ -267,6 +267,7 @@ public static class Options
 
     public static OptionItem CheatResponses;
     public static OptionItem CrossLanguageGetRole;
+    public static OptionItem UseBetterShowActiveRoles;
     public static OptionItem NewHideMsg;
 
     public static OptionItem AutoDisplayKillLog;
@@ -1385,6 +1386,8 @@ public static class Options
             .SetColor(Color.cyan)
             .SetHeader(true);
         CrossLanguageGetRole = BooleanOptionItem.Create(60260, "CrossLanguageGetRole", false, TabGroup.SystemSettings, false)
+            .SetColor(Color.cyan);
+        UseBetterShowActiveRoles = BooleanOptionItem.Create(60261, "UseBetterShowActiveRoles", true, TabGroup.SystemSettings, false)
             .SetColor(Color.cyan);
 
         NoGameEnd = BooleanOptionItem.Create(60380, "NoGameEnd", false, TabGroup.SystemSettings, false)
