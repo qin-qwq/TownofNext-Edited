@@ -757,7 +757,7 @@ public static class LobbyViewSettingsPanePatch
             TabGroup.Addons => "#ff9ace",
             _ => "#ffffff",
         };
-        _ = ColorUtility.TryParseHtmlString(htmlcolor, out Color c);
+        _ = Utils.TryParseHtmlString(htmlcolor, out Color c);
         Color roleColorHeaderOrigin = c;
         Color roleColorHeaderRole = tabName.GetTabColor();
         TextOptionItem header = null;

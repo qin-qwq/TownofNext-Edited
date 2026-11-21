@@ -63,7 +63,7 @@ public class GameSettingMenuPatch
             label.fontStyle = FontStyles.UpperCase;
             label.SetText($"<color={htmlcolor}>{GetString("TabGroup." + tab)}</color>");
 
-            _ = ColorUtility.TryParseHtmlString(htmlcolor, out Color tabColor);
+            _ = Utils.TryParseHtmlString(htmlcolor, out Color tabColor);
             button.inactiveSprites.GetComponent<SpriteRenderer>().color = tabColor;
             button.activeSprites.GetComponent<SpriteRenderer>().color = tabColor;
             button.selectedSprites.GetComponent<SpriteRenderer>().color = tabColor;

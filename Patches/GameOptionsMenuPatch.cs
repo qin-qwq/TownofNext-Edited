@@ -686,7 +686,7 @@ public static class StringOptionPatch
         var text = icon.GetComponentInChildren<TextMeshPro>();
         text.SetText("?");
         text.color = Color.white;
-        _ = ColorUtility.TryParseHtmlString("#000000", out var clr2);
+        _ = Utils.TryParseHtmlString("#000000", out var clr2);
         icon.FindChild("ButtonSprite").GetComponent<SpriteRenderer>().color = Utils.GetRoleColor(role);
         var GameOptionsButton = icon.GetComponent<GameOptionButton>();
         GameOptionsButton.OnClick = new();

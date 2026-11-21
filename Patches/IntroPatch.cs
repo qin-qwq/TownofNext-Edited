@@ -157,7 +157,7 @@ public class SetUpRoleTextPatch
             switch (GameModeBase.GetGameMode())
             {
                 case CustomGameMode.FFA:
-                    color = ColorUtility.TryParseHtmlString("#00ffff", out var newColorFFA) ? newColorFFA : new(255, 255, 255, 255);
+                    color = Utils.TryParseHtmlString("#00ffff", out var newColorFFA) ? newColorFFA : new(255, 255, 255, 255);
                     __instance.YouAreText.transform.gameObject.SetActive(false);
                     __instance.RoleText.text = "FREE FOR ALL";
                     __instance.RoleText.color = color;
@@ -165,7 +165,7 @@ public class SetUpRoleTextPatch
                     __instance.RoleBlurbText.text = "KILL EVERYONE TO WIN";
                     break;
                 case CustomGameMode.SpeedRun:
-                    color = ColorUtility.TryParseHtmlString("#fffb00", out var newColorSpeedRun) ? newColorSpeedRun : new(255, 255, 255, 255);
+                    color = Utils.TryParseHtmlString("#fffb00", out var newColorSpeedRun) ? newColorSpeedRun : new(255, 255, 255, 255);
                     __instance.YouAreText.transform.gameObject.SetActive(false);
                     __instance.RoleText.text = GetString("SpeedRun");
                     __instance.RoleText.color = color;

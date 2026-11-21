@@ -785,7 +785,7 @@ internal class ChatCommands
     {
         Main.HideName.Value = args.Length > 1 ? args.Skip(1).Join(delimiter: " ") : Main.HideName.DefaultValue.ToString();
         GameStartManagerPatch.GameStartManagerStartPatch.HideName.text =
-            ColorUtility.TryParseHtmlString(Main.HideColor.Value, out _)
+            Utils.TryParseHtmlString(Main.HideColor.Value, out _)
                 ? $"<color={Main.HideColor.Value}>TONE</color>"
                 : $"<color={Main.ModColor}>TONE</color>";
     }

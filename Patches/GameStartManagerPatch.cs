@@ -39,7 +39,7 @@ public class GameStartManagerPatch
             joinedTime = Utils.GetTimeStamp();
 
             HideName = Object.Instantiate(__instance.GameRoomNameCode, __instance.GameRoomNameCode.transform);
-            HideName.text = ColorUtility.TryParseHtmlString(Main.HideColor.Value, out _)
+            HideName.text = Utils.TryParseHtmlString(Main.HideColor.Value, out _)
                     ? $"<color={Main.HideColor.Value}>TONE</color>"
                     : $"<color={Main.ModColor}>TONE</color>";
 

@@ -177,7 +177,7 @@ class VersionShowerStartPatch
         if (Main.IsTOHEInitialRelease)
         {
             SpecialEventText.text = $"Happy Birthday to TOHE!";
-            if (ColorUtility.TryParseHtmlString(Main.ModColor, out var col))
+            if (Utils.TryParseHtmlString(Main.ModColor, out var col))
             {
                 SpecialEventText.color = col;
             }
@@ -185,7 +185,7 @@ class VersionShowerStartPatch
         if (Main.IsPlan17InitialRelease)
         {
             SpecialEventText.text = $"Happy Birthday to Plan17!";
-            if (ColorUtility.TryParseHtmlString(Main.ModColor, out var col))
+            if (Utils.TryParseHtmlString(Main.ModColor, out var col))
             {
                 SpecialEventText.color = col;
             }
@@ -193,7 +193,7 @@ class VersionShowerStartPatch
         if (Main.IsTONEInitialRelease)
         {
             SpecialEventText.text = $"Happy Birthday to TONE!";
-            if (ColorUtility.TryParseHtmlString(Main.ModColor, out var col))
+            if (Utils.TryParseHtmlString(Main.ModColor, out var col))
             {
                 SpecialEventText.color = col;
             }
