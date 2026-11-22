@@ -18,8 +18,6 @@ using TONE.Patches.Crowded;
 using TONE.Roles.AddOns;
 using TONE.Roles.Core;
 using UnityEngine;
-using DateTime = Il2CppSystem.DateTime;
-using DateTimeKind = Il2CppSystem.DateTimeKind;
 
 [assembly: AssemblyFileVersion(TONE.Main.PluginVersion)]
 [assembly: AssemblyInformationalVersion(TONE.Main.PluginVersion)]
@@ -56,7 +54,7 @@ public class Main : BasePlugin
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
     public const string PluginGuid = "com.qin-qwq.townofnextedited";
-    public const string PluginVersion = "26.11.19";
+    public const string PluginVersion = "26.11.21";
     public const string PluginDisplayVersion = "2.2.1";
     public const int ExtraPluginVersion = 0; // Add Beta version number × 100
     public static readonly List<(int year, int month, int day, int revision)> SupportedVersionAU =
@@ -247,19 +245,6 @@ public class Main : BasePlugin
             DateTime t = new(utcNow.Year, 4, 1, 7, 0, 0, 0, DateTimeKind.Utc);
             DateTime t2 = new(utcNow.Year, 4, 8, 7, 0, 0, 0, DateTimeKind.Utc);
             return utcNow >= t && utcNow <= t2;
-        }
-    }
-    public static bool ShouldActive
-    {
-        get
-        {
-            if (DestroyableSingleton<EOSManager>.Instance.HasServerTimestamp && dbConnect.HasLimitedTime)
-            {
-                LimitedTimeStartEnd aprilFoolLimitedTime = dbConnect.GameModeLimitedTime;
-                DateTime approximateServerTime = DestroyableSingleton<EOSManager>.Instance.ApproximateServerTime;
-                return aprilFoolLimitedTime.timeStart.IsAfterThisTime(approximateServerTime) && aprilFoolLimitedTime.timeEnd.IsBeforeThisTime(approximateServerTime);
-            }
-            return false;
         }
     }
     public static bool ResetOptions = true;
@@ -560,7 +545,7 @@ public class Main : BasePlugin
                 }
             }
 
-            foreach (var gamemode in CustomGameModeManager.AllGameModes.Where(x => x != CustomGameMode.All && x != CustomGameMode.HidenSeekTONE))
+            foreach (var gamemode in CustomGameModeManager.AllGameModes.Where(x => x != CustomGameMode.All))
             {
                 var gamemodeType = roleInstances.FirstOrDefault(x => x.GameMode == gamemode)?.GetType() ?? typeof(Standard);
 

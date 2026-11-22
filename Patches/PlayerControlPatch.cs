@@ -1134,8 +1134,8 @@ class ReportDeadBodyPatch
 
                 if (Camouflage.WaitingChangeSkin.Contains(pc.PlayerId))
                 {
-                    Camouflage.RpcSetSkin(player);
-                    Camouflage.WaitingChangeSkin.Remove(player.PlayerId);
+                    Camouflage.RpcSetSkin(pc);
+                    Camouflage.WaitingChangeSkin.Remove(pc.PlayerId);
                 }
 
                 if (!Main.OvverideOutfit.ContainsKey(pc.PlayerId))
@@ -1884,14 +1884,10 @@ class EnterVentPatch
             return;
         }
 
-        // Penguin's victim unable to vent
-        List<Penguin> penguins = Utils.GetRoleBasesByType<Penguin>()?.ToList();
-        if (Penguin.HasEnabled && penguins != null)
+        var isAbducted = Penguin.HasEnabled && Utils.GetRoleBasesByType<Penguin>()?.Any(penguin => penguin.AbductVictim?.PlayerId == pc.PlayerId) == true;
+        if (!isAbducted)
         {
-            if (!penguins.Any(x => pc.PlayerId == x?.AbductVictim?.PlayerId))
-            {
-                pc.GetRoleClass()?.OnEnterVent(pc, __instance);
-            }
+            pc.GetRoleClass()?.OnEnterVent(pc, __instance);
         }
 
         if (pc.Is(CustomRoles.Unlucky))
@@ -2355,6 +2351,7 @@ class PlayerControlSetRolePatch
                 }
 
                 if (target.Is(CustomRoles.EvilSpirit)) GhostRoles[seer] = RoleTypes.GuardianAngel;
+                if (GameModeBase.GetGameMode() != CustomGameMode.Standard) GhostRoles[seer] = RoleTypes.SpiritGuide;
             }
             // If all players see player as Influencer
             if (GhostRoles.All(kvp => kvp.Value == RoleTypes.SpiritGuide))

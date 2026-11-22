@@ -393,11 +393,6 @@ internal static class Crowded
                 if (CurrentGameOptions.MaxPlayers > 15)
                     CurrentGameOptions.SetInt(Int32OptionNames.MaxPlayers, 15);
             }
-
-            if (GameHostOptions != null)
-            {
-                Logger.Info($"Capacity: {GameHostOptions.MaxPlayers}", "CrowdedPatch");
-            }
         }
 
         public static void PostFix()

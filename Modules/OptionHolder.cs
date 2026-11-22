@@ -47,9 +47,7 @@ public static class Options
 
             2 => CustomGameMode.SpeedRun,
             3 => CustomGameMode.TagMode,
-            4 => CustomGameMode.BonfireNight,
-            //5 => CustomGameMode.CopsAndRobbers,
-            5 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
+            4 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
             _ => CustomGameMode.Standard
         };
     public static int prevGameMode = 0;

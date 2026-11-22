@@ -261,6 +261,7 @@ internal class ChatCommands
 
         if (GuessManager.GuesserMsg(PlayerControl.LocalPlayer, text)) goto Canceled;
         if (PlayerControl.LocalPlayer.GetRoleClass().RoleCommand(PlayerControl.LocalPlayer, text)) goto Canceled;
+        if (Pirate.DuelCheckMsg(PlayerControl.LocalPlayer, text)) goto Canceled;
         if (Medium.MsMsg(PlayerControl.LocalPlayer, text)) goto Canceled;
         if (Lovers.LoversMsg(PlayerControl.LocalPlayer, text)) goto Canceled;
         if (ImpostorChannel(PlayerControl.LocalPlayer, text)) goto Canceled;
@@ -615,6 +616,7 @@ internal class ChatCommands
         {
             if (GuessManager.GuesserMsg(player, text)) { canceled = true; Logger.Info($"Is Guesser command", "OnReceiveChat"); return; }
             if (player.GetRoleClass().RoleCommand(player, text)) { canceled = true; Logger.Info($"Is {player.GetCustomRole()} command", "OnReceiveChat"); return; }
+            if (Pirate.DuelCheckMsg(player, text)) { canceled = true; Logger.Info($"Is Pirate command", "OnReceiveChat"); return; }
             if (Medium.MsMsg(player, text)) { Logger.Info($"Is Medium command", "OnReceiveChat"); return; }
             if (Lovers.LoversMsg(player, text)) { canceled = true; Logger.Info($"Is Lovers Private Chat", "OnReceiveChat"); return; }
             if (ImpostorChannel(player, text)) { canceled = true; Logger.Info($"Is Impostor Channel", "OnReceiveChat"); return; }

@@ -238,7 +238,12 @@ public abstract class RoleBase
     /// When the Target Role died by Killer
     /// </summary>
     public virtual void OnMurderPlayerAsTarget(PlayerControl killer, PlayerControl target, bool inMeeting, bool isSuicide)
-    { }
+    {
+        if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
+        {
+            target.RpcResetAbilityCooldown();
+        }
+    }
 
     /// <summary>
     /// When Player is dead and need to run kill flash for specific Role

@@ -192,6 +192,11 @@ public static class CustomRoleManager
         {
             AURoleOptions.JudgeTaskRequirementPercentage = 0;
         }
+
+        if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
+        {
+            AURoleOptions.SpiritGuideCooldownSeconds = 150f;
+        }
     }
 
     /// <summary>

@@ -100,9 +100,9 @@ class GameEndCheckerForNormal
                 WinnerRoles.Add(CustomRoles.Jackal);
             }
 
-            foreach (var pc in Main.EnumeratePlayerControls())
+            void AddWinningTeamMember(PlayerControl pc)
             {
-                if (WinnerIds.Contains(pc.PlayerId)) continue;
+                if (WinnerIds.Contains(pc.PlayerId)) return;
                 var countType = Main.PlayerStates[pc.PlayerId].countTypes;
 
                 switch (WinnerTeam)
@@ -324,6 +324,9 @@ class GameEndCheckerForNormal
                     }
                 }
 
+                foreach (var pc in Main.EnumeratePlayerControls())
+                    AddWinningTeamMember(pc);
+
                 if (CustomRoles.Lovers.RoleExist() && !reason.Equals(GameOverReason.CrewmatesByTask))
                 {
                     Lovers.CheckWin();
@@ -426,7 +429,7 @@ class GameEndCheckerForNormal
                                 WinnerIds.Add(pc.PlayerId);
                                 AdditionalWinnerTeams.Add(AdditionalWinners.Tunny);
                                 break;
-                            case CustomRoles.Pixie when !CheckForConvertedWinner(pc.PlayerId):
+                            case CustomRoles.Pixie:
                                 Pixie.PixieWinCondition(pc);
                                 break;
                             case CustomRoles.Shaman when pc.IsAlive():

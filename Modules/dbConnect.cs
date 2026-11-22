@@ -11,7 +11,7 @@ public class dbConnect
 {
     private static bool InitOnce = false;
     public static Dictionary<string, string> UserType = [];
-    public static LimitedTimeStartEnd GameModeLimitedTime;
+    public static Dictionary<CustomGameMode, LimitedTimeStartEnd> GameModeLimitedTime = [];
     public static bool HasLimitedTime = false;
 
     private const string ApiUrl = "https://raw.githubusercontent.com/qin-qwq/TONE-Record/main";
@@ -339,7 +339,7 @@ public class dbConnect
             {
                 try
                 {
-                    var tempLimitedTime = JsonSerializer.Deserialize<LimitedTimeStartEnd>(webRequest.downloadHandler.text, new JsonSerializerOptions{ IncludeFields = true, PropertyNameCaseInsensitive = true });
+                    var tempLimitedTime = JsonSerializer.Deserialize<Dictionary<CustomGameMode, LimitedTimeStartEnd>>(webRequest.downloadHandler.text, new JsonSerializerOptions{ IncludeFields = true, PropertyNameCaseInsensitive = true });
                     GameModeLimitedTime = tempLimitedTime;
                     success = true;
                     HasLimitedTime = true;

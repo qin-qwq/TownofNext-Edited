@@ -1318,14 +1318,14 @@ public static class Utils
     public static string[] SplitMessage(this string LongMsg)
     {
         List<string> result = [];
-        var lines = LongMsg.Split('\n');
+        var lines = LongMsg.Contains('\n') ? LongMsg.Split('\n').Select(line => line + "\n") : Regex.Split(LongMsg, @"(?<=, )");
         var shortenedText = string.Empty;
 
         foreach (var line in lines)
         {
             if (shortenedText.Length + line.Length < 720)
             {
-                shortenedText += line + "\n";
+                shortenedText += line;
                 continue;
             }
 
@@ -1333,7 +1333,7 @@ public static class Utils
             else result.Add(shortenedText);
 
             var sentText = shortenedText;
-            shortenedText = line + "\n";
+            shortenedText = line;
 
             if (Regex.Matches(sentText, "<size").Count > Regex.Matches(sentText, "</size>").Count)
             {
@@ -3543,6 +3543,16 @@ public static class Utils
         if (namePlateById == null || !(namePlateById.ProdId != str5))
             return null;
         return namePlateById;
+    }
+
+    public static bool ShouldActive(CustomGameMode gm)
+    {
+        if (DestroyableSingleton<EOSManager>.Instance.HasServerTimestamp && dbConnect.HasLimitedTime && dbConnect.GameModeLimitedTime.TryGetValue(gm, out var LimitedTime))
+        {
+            Il2CppSystem.DateTime approximateServerTime = DestroyableSingleton<EOSManager>.Instance.ApproximateServerTime;
+            return LimitedTime.timeStart.IsAfterThisTime(approximateServerTime) && LimitedTime.timeEnd.IsBeforeThisTime(approximateServerTime);
+        }
+        return false;
     }
 
     // This (Utils.TryParseHtmlString) is stripped on iOS

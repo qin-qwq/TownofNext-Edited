@@ -178,8 +178,7 @@ class EndGamePatch
         if (AmongUsClient.Instance.AmHost)
         {
             Main.RealOptionsData.Restore(GameOptionsManager.Instance.CurrentGameOptions);
-            GameOptionsSender.AllSenders.Clear();
-            GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
+            GameOptionsSender.ResetToLobby();
             /* Send SyncSettings RPC */
 
             Main.Instance.StartCoroutine(dbConnect.Init());

@@ -20,7 +20,7 @@ internal class CopsAndRobbers : GameModeBase
     public const int Id = 67_230_001;
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => true;
+    public override bool OpeningHours => ShouldActive(GameMode);
 
     public static OptionItem GameTime;
     public static OptionItem ShowChatInGame;
@@ -521,6 +521,8 @@ public class Cop : RoleBase
     public override void OnMurderPlayerAsTarget(PlayerControl killer, PlayerControl target, bool inMeeting, bool isSuicide)
     {
         ReviveTime = GetTimeStamp();
+
+        base.OnMurderPlayerAsTarget(killer, target, inMeeting, isSuicide);
     }
 
     public void CapturePlayer(PlayerControl killer, PlayerControl target)
@@ -763,6 +765,8 @@ public class Robber : RoleBase
     public override void OnMurderPlayerAsTarget(PlayerControl killer, PlayerControl target, bool inMeeting, bool isSuicide)
     {
         ReviveTime = GetTimeStamp();
+
+        base.OnMurderPlayerAsTarget(killer, target, inMeeting, isSuicide);
     }
 
     public void SendRPC(PlayerControl player, int id = 0, byte targetId = 255)

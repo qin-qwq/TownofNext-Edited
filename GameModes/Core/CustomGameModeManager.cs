@@ -31,7 +31,6 @@ public static class CustomGameModeManager
 
         "SpeedRun",
         "TagMode",
-        "BonfireNight",
 
         "Hide&SeekTONE", // HidenSeekTONE must be after other game modes
     ];

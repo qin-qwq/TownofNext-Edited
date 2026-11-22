@@ -113,6 +113,8 @@ internal class CopyCat : RoleBase
     {
         if (role.IsGhostRole()) return true;
 
+        if (role.OtherGameModesRole()) return true;
+
         return role is CustomRoles.CopyCat or
             CustomRoles.Doomsayer or // CopyCat cannot guessed roles because he can be know others roles players
             CustomRoles.EvilGuesser or

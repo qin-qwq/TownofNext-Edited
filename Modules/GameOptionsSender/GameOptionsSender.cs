@@ -85,6 +85,12 @@ public abstract class GameOptionsSender
 
     public static readonly List<GameOptionsSender> AllSenders = [new NormalGameOptionsSender()];
 
+    public static void ResetToLobby()
+    {
+        AllSenders.Clear();
+        AllSenders.Add(new NormalGameOptionsSender());
+    }
+
     protected static MessageWriter PackedWriter;
     protected static int PackedWriterMessages;
 

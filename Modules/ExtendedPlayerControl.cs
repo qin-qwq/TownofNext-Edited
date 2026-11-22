@@ -190,7 +190,8 @@ static class ExtendedPlayerControl
                 continue;
             }
 
-            var imp = player.GetCustomRole().IsImpostor() && target.GetCustomRole().IsImpostor() && !CustomRoles.Narc.RoleExist(true);
+            var imp = player.GetCustomRole().IsImpostor() && target.GetCustomRole().IsImpostor() && !CustomRoles.Narc.RoleExist(true)
+                    || GameModeBase.GetGameMode() != CustomGameMode.Standard && player.GetCustomRole() == target.GetCustomRole();
 
             if (target.IsAlive() || !target.Data.IsDead && !target.Data.Disconnected)
             {

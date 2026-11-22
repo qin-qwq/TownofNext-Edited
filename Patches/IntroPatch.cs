@@ -134,8 +134,8 @@ public class SetUpRoleTextPatch
 
         var mapName = Utils.GetActiveMapName();
         Logger.Msg($"{mapName}", "Map");
-        if (AmongUsClient.Instance.AmHost && RandomSpawn.IsRandomSpawn() && RandomSpawn.CanSpawnInFirstRound() && GameModeBase.GetGameMode() != CustomGameMode.TagMode &&
-            !Main.LIMap && GameModeBase.GetGameMode() != CustomGameMode.BonfireNight)
+        if (AmongUsClient.Instance.AmHost && RandomSpawn.IsRandomSpawn() && RandomSpawn.CanSpawnInFirstRound() && GameModeBase.GetGameMode() == CustomGameMode.Standard &&
+            !Main.LIMap)
         {
             RandomSpawn.SpawnMap spawnMap = mapName switch
             {

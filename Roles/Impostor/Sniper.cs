@@ -257,13 +257,20 @@ internal class Sniper : RoleBase
         }
         return string.Empty;
     }
-    public override void OnShapeshift(PlayerControl shapeshifter, PlayerControl target, bool animate, bool shapeshifting)
+    public override bool OnCheckShapeshift(PlayerControl shapeshifter, PlayerControl target, ref bool resetCooldown, ref bool shouldAnimate)
     {
+        if (shapeshifter.PlayerId == target.PlayerId) return false;
+
         if (UsePhantomBasis.GetBool())
         {
-            if (shapeshifting) OnAbility(shapeshifter);
-            return;
+            OnAbility(shapeshifter);
+            return false;
         }
+
+        return true;
+    }
+    public override void OnShapeshift(PlayerControl shapeshifter, PlayerControl target, bool animate, bool shapeshifting)
+    {
         var sniper = shapeshifter;
         var sniperId = sniper.PlayerId;
 

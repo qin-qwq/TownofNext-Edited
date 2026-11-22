@@ -20,7 +20,7 @@ internal class BonfireNight : GameModeBase
     private const int Id = 67_228_001;
     public override bool ShowTimerBar => true;
     public override int TotalTime => GameTime.GetInt();
-    public override bool OpeningHours => Main.ShouldActive;
+    public override bool OpeningHours => ShouldActive(GameMode);
 
     public static OptionItem GameTime;
     public static OptionItem WoodToWin;
@@ -770,6 +770,8 @@ public class FireThief : RoleBase
     public override void OnMurderPlayerAsTarget(PlayerControl killer, PlayerControl target, bool inMeeting, bool isSuicide)
     {
         ReviveTime = GetTimeStamp();
+
+        base.OnMurderPlayerAsTarget(killer, target, inMeeting, isSuicide);
     }
 
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)

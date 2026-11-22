@@ -63,7 +63,7 @@ public static class Camouflage
     public static List<byte> ResetSkinAfterDeathPlayers = [];
     public static Dictionary<byte, NetworkedPlayerInfo.PlayerOutfit> PlayerSkins = [];
     public static bool IsActive;
-    public static readonly List<byte> WaitingChangeSkin = [];
+    public static readonly HashSet<byte> WaitingChangeSkin = [];
 
     public static void Init()
     {

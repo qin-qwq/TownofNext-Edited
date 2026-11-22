@@ -129,7 +129,7 @@ internal class CloudLobby
                 // Derive the code from GameId, never from the text hidden by streamer mode.
                 RoomCode = GameCode.IntToGameName(AmongUsClient.Instance.GameId),
                 GameId = AmongUsClient.Instance.GameId,
-                Version = Main.PluginDisplayVersion,
+                Version = $"{Main.ModName} {Main.PluginDisplayVersion}",
                 PlayerCount = PlayerControl.AllPlayerControls.Count,
                 MaxPlayer = gameOptions.MaxPlayers,
                 Language = TranslationController.Instance.Languages[Translator.GetUserTrueLang()].Name,
