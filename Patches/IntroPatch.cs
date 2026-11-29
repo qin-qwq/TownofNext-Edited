@@ -705,47 +705,40 @@ class BeginCrewmatePatch
             __instance.ImpostorText.text = GetString("SubText.Madmate");
         }
 
+
+        if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
+        {
+            __instance.TeamTitle.text = GetString($"{GameModeBase.GetGameMode()}");
+            __instance.TeamTitle.color = __instance.BackgroundBar.material.color = Main.GameModeColors[GameModeBase.GetGameMode()];
+            __instance.ImpostorText.gameObject.SetActive(true);
+            __instance.ImpostorText.text = GetString($"{GameModeBase.GetGameMode()}Info");
+        }
+
         switch (GameModeBase.GetGameMode())
         {
             case CustomGameMode.FFA:
-                __instance.TeamTitle.text = "FREE FOR ALL";
-                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = new Color32(0, 255, 255, byte.MaxValue);
                 PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Shapeshifter);
-                __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = "KILL EVERYONE TO WIN";
                 break;
             case CustomGameMode.SpeedRun:
-                __instance.TeamTitle.text = GetString("SpeedRun");
-                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = new Color32(255, 251, 0, byte.MaxValue);
                 PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Crewmate);
-                __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = GetString("RunnerInfo");
                 break;
             case CustomGameMode.TagMode:
-                __instance.TeamTitle.text = GetString("TagMode");
-                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = new Color32(44, 204, 0, byte.MaxValue);
                 SoundManager.Instance.PlaySound(GameManagerCreator.Instance.HideAndSeekManagerPrefab.MusicCollection.ImpostorShortMusic, true, 25f);
                 if (PlayerControl.LocalPlayer.Is(CustomRoles.TZombie)) PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Phantom);
                 else PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Scientist);
-                __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = GetString("TagModeInfo");
                 break;
             case CustomGameMode.BonfireNight:
-                __instance.TeamTitle.text = GetString("BonfireNight");
-                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = new Color32(255, 140, 0, byte.MaxValue);
                 SoundManager.Instance.PlaySound(GameManagerCreator.Instance.HideAndSeekManagerPrefab.MusicCollection.ImpostorRanchMusic, true, 25f);
                 PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Impostor);
-                __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = GetString("BonfireNightInfo");
                 break;
             case CustomGameMode.CopsAndRobbers:
-                __instance.TeamTitle.text = GetString("CopsAndRobbers");
-                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = new Color32(135, 206, 250, byte.MaxValue);
-                CustomSoundsManager.Play("Unity", loop: true);
+                if (OperatingSystem.IsWindows()) SoundManager.Instance.PlaySound(AssetLoader.LoadClip("Unity"), true, 25f);
                 if (PlayerControl.LocalPlayer.Is(CustomRoles.Cop)) PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Detective);
                 else PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Viper);
-                __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = GetString("CopsAndRobbersInfo");
+                break;
+            case CustomGameMode.KingOfTheHill:
+                if (OperatingSystem.IsWindows()) SoundManager.Instance.PlaySound(AssetLoader.LoadClip("Bama Country"), true, 25f);
+                PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.SpiritGuide);
                 break;
         }
 
@@ -1022,7 +1015,7 @@ internal static class IntroCutsceneDestroyPatch
                 }
             }
 
-            Options.CurrentGameMode.GetGameModeClass().Add();
+            CustomGameModeManager.CurrentGameMode.GetGameModeClass().Add();
 
             foreach (var player in Main.EnumeratePlayerControls())
             {

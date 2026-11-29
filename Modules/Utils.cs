@@ -294,7 +294,8 @@ public static class Utils
     }
     public static string GetInfoLong(this CustomRoles role)
     {
-        if (role is CustomRoles.RWoodCollector or CustomRoles.BWoodCollector or CustomRoles.FireThief) return GetString("ModeDescribe.BonfireNight");
+        if (role is CustomRoles.PWoodCollector or CustomRoles.CWoodCollector or CustomRoles.FireThief) return GetString("ModeDescribe.BonfireNight");
+        if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior or CustomRoles.Usurper) return GetString("ModeDescribe.KingOfTheHill");
 
         var InfoLong = GetString($"{role}" + "InfoLong");
         var CustomName = GetString($"{role}");
@@ -1562,8 +1563,8 @@ public static class Utils
 
 
             }
-            if (Options.CurrentGameMode is not CustomGameMode.Standard and not CustomGameMode.HidenSeekTONE)
-                name = $"<color=#{ColorToHex(Main.GameModeColors[Options.CurrentGameMode])}><size=1.7>{GetString($"Mode{Options.CurrentGameMode}")}</size></color>\r\n" + name;
+            if (CustomGameModeManager.CurrentGameMode is not CustomGameMode.Standard and not CustomGameMode.HidenSeekTONE)
+                name = $"<color=#{ColorToHex(Main.GameModeColors[CustomGameModeManager.CurrentGameMode])}><size=1.7>{GetString($"Mode{CustomGameModeManager.CurrentGameMode}")}</size></color>\r\n" + name;
         }
 
 
@@ -1708,6 +1709,23 @@ public static class Utils
         => GetPlayerListByIds(Main.PlayerStates.Values.Where(x => x.MainRole == role).Select(r => r.PlayerId));
     public static bool IsSameTeammate(this PlayerControl player, PlayerControl target, bool crew = true, bool imp = true, bool neu = true, bool coven = true)
     {
+        if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
+        {
+            if (GameModeBase.GetGameMode() is CustomGameMode.FFA or CustomGameMode.SpeedRun) return false;
+
+            if (player.GetCustomRole() == target.GetCustomRole())
+            {
+                return true;
+            }
+
+            if (player.GetCustomRole() is CustomRoles.Robber or CustomRoles.Disguiser && target.GetCustomRole() is CustomRoles.Robber or CustomRoles.Disguiser)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         if ((player.IsPlayerCrewmateTeam() && target.IsPlayerCrewmateTeam() && crew) || (player.IsPlayerImpostorTeam() && target.IsPlayerImpostorTeam() && imp)
             || (player.IsPlayerNeutralTeam() && target.IsPlayerNeutralTeam() && neu) || (player.IsPlayerCovenTeam() && target.IsPlayerCovenTeam() && coven))
         {
@@ -2035,7 +2053,7 @@ public static class Utils
                 }
 
                 bool IsDisplayInfo = false;
-                if (MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool() && !isForMeeting && GameModeBase.GetGameMode() != CustomGameMode.FFA)
+                if (MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool() && !isForMeeting && GameModeBase.GetGameMode() == CustomGameMode.Standard)
                 {
                     IsDisplayInfo = true;
                     var SeerRoleInfo = seer.GetRoleInfo();
@@ -2362,7 +2380,7 @@ public static class Utils
                 }
 
                 bool IsDisplayInfo = false;
-                if (MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool() && !isForMeeting && GameModeBase.GetGameMode() != CustomGameMode.FFA)
+                if (MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool() && !isForMeeting && GameModeBase.GetGameMode() == CustomGameMode.Standard)
                 {
                     IsDisplayInfo = true;
                     var SeerRoleInfo = seer.GetRoleInfo();

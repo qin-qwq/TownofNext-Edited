@@ -1136,6 +1136,7 @@ class MeetingHudStartPatch
     public static void AddMsg(string text, byte sendTo = 255, string title = "")
         => msgToSend.Add((text, sendTo, title));
     public static bool AbilityButtonCreated = false;
+    public static long LastClick;
     public static void NotifyRoleSkillOnMeetingStart()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -1472,15 +1473,6 @@ class MeetingHudStartPatch
             }
         }
 
-        //if (GameStates.DleksIsActive)
-        //{
-        //    _ = new LateTask(() =>
-        //    {
-        //        SendMessage(GetString("Warning.BrokenVentsInDleksMessage"), title: ColorString(GetRoleColor(CustomRoles.NiceMini), GetString("WarningTitle")), replay: true);
-
-        //    }, 6f, "Message: Warning Broken Vents In Dleks");
-        //}
-
         if (MeetingStates.FirstMeeting)
         {
             TemplateManager.SendTemplate("OnFirstMeeting", noErr: true, sendOption: SendOption.None);
@@ -1626,6 +1618,9 @@ class MeetingHudStartPatch
                 button.OnClick.RemoveAllListeners();
                 button.OnClick.AddListener((Action)(() =>
                 {
+                    long now = TimeStamp;
+                    if (now == LastClick) return;
+                    LastClick = now;
                     if (PlayerControl.LocalPlayer.GetRoleClass().UseGuessPage)
                     {
                         GuessManager.GuesserOnClick(pva.PlayerId, __instance, false);

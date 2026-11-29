@@ -75,6 +75,7 @@ class HudManagerUpdatePatch
                     case CustomGameMode.Standard:
                     case CustomGameMode.BonfireNight:
                     case CustomGameMode.CopsAndRobbers:
+                    case CustomGameMode.KingOfTheHill:
                         var roleClass = player.GetRoleClass();
                         LowerInfoText.text = roleClass?.GetLowerText(player, player, isForMeeting: Main.MeetingIsStarted, isForHud: true) ?? string.Empty;
 

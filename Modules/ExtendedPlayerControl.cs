@@ -191,7 +191,7 @@ static class ExtendedPlayerControl
             }
 
             var imp = player.GetCustomRole().IsImpostor() && target.GetCustomRole().IsImpostor() && !CustomRoles.Narc.RoleExist(true)
-                    || GameModeBase.GetGameMode() != CustomGameMode.Standard && player.GetCustomRole() == target.GetCustomRole();
+                    || GameModeBase.GetGameMode() != CustomGameMode.Standard && player.IsSameTeammate(target);
 
             if (target.IsAlive() || !target.Data.IsDead && !target.Data.Disconnected)
             {
@@ -859,7 +859,7 @@ static class ExtendedPlayerControl
         writer.Write(newSid);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
-    public static void RpcTeleport(this PlayerControl player, Vector2 position, bool isRandomSpawn = false, bool sendInfoInLogs = true)
+    public static void RpcTeleport(this PlayerControl player, Vector2 position, bool isRandomSpawn = false, bool sendInfoInLogs = true, bool revive = false)
     {
         if (sendInfoInLogs)
         {
@@ -944,10 +944,19 @@ static class ExtendedPlayerControl
         }
 
         ushort newSid = (ushort)(netTransform.lastSequenceId + 8);
-        MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(netTransform.NetId, (byte)RpcCalls.SnapTo, sendOption);
-        NetHelpers.WriteVector2(position, messageWriter);
-        messageWriter.Write(newSid);
-        AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
+        if (revive)
+        {
+            var message = new RpcTeleport(netTransform.NetId, position, newSid);
+            if (sendOption == SendOption.Reliable) RpcUtils.LateBroadcastReliableMessage(message);
+            else RpcUtils.LateBroadcastUnReliableMessage(message);
+        }
+        else
+        {
+            MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(netTransform.NetId, (byte)RpcCalls.SnapTo, sendOption);
+            NetHelpers.WriteVector2(position, messageWriter);
+            messageWriter.Write(newSid);
+            AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
+        }
 
         AFKDetector.TempIgnoredPlayers.Add(player.PlayerId);
         _ = new LateTask(() => AFKDetector.TempIgnoredPlayers.Remove(player.PlayerId), 0.2f + Utils.CalculatePingDelay());
@@ -1585,9 +1594,13 @@ static class ExtendedPlayerControl
     public static string GetRoleInfo(this PlayerControl player, bool InfoLong = false)
     {
         var role = player.GetCustomRole();
-        if (role is CustomRoles.RWoodCollector or CustomRoles.BWoodCollector)
+        if (role is CustomRoles.PWoodCollector or CustomRoles.CWoodCollector)
         {
             role = CustomRoles.FireThief;
+        }
+        if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior)
+        {
+            role = CustomRoles.Usurper;
         }
         if (role is CustomRoles.Crewmate or CustomRoles.Impostor)
             InfoLong = false;
@@ -2167,5 +2180,15 @@ static class ExtendedPlayerControl
         }
 
         return player.GetCustomRole();
+    }
+
+    public static void RpcSetColorV2(this PlayerControl player, byte colorId)
+    {
+        if (!AmongUsClient.Instance.AmHost || !player) return;
+
+        player.SetColor(colorId);
+
+        var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, colorId);
+        RpcUtils.LateBroadcastReliableMessage(message);
     }
 }

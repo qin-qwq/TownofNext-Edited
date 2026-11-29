@@ -60,10 +60,7 @@ public class Rainbow : IAddon
         foreach (var player in Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.Rainbow) && x.IsAlive() && !x.inMovingPlat && !x.inVent && !x.walkingToVent && !x.onLadder))
         {
             int color = PickRandomColor();
-            player.SetColor(color);
-
-            var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, (byte)color);
-            RpcUtils.LateBroadcastReliableMessage(message);
+            player.RpcSetColorV2((byte)color);
         }
     }
     private static int PickRandomColor()

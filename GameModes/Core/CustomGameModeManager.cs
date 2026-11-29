@@ -12,6 +12,7 @@ public enum CustomGameMode
     TagMode = 0x04,
     BonfireNight = 0x05,
     CopsAndRobbers = 0x06,
+    KingOfTheHill = 0x07,
 
     HidenSeekTONE = 0x99, // HidenSeekTONE must be after other game modes
     All = int.MaxValue
@@ -31,7 +32,24 @@ public static class CustomGameModeManager
 
         "SpeedRun",
         "TagMode",
+        "BonfireNight",
+        "CopsAndRobbers",
+        "KingOfTheHill",
 
         "Hide&SeekTONE", // HidenSeekTONE must be after other game modes
     ];
+
+    public static CustomGameMode CurrentGameMode
+        => Options.GameMode.GetInt() switch
+        {
+            1 => CustomGameMode.FFA,
+
+            2 => CustomGameMode.SpeedRun,
+            3 => CustomGameMode.TagMode,
+            4 => CustomGameMode.BonfireNight,
+            5 => CustomGameMode.CopsAndRobbers,
+            6 => CustomGameMode.KingOfTheHill,
+            7 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
+            _ => CustomGameMode.Standard
+        };
 }

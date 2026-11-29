@@ -38,7 +38,7 @@ public static class CustomSoundsManager
 
     public static long LastSoundRPCTS;
 
-    public static void Play(string sound, float volume = 1f, float pitch = 1f, bool loop = false)
+    public static void Play(string sound, float volume = 1f, float pitch = 1f)
     {
         if (!Constants.ShouldPlaySfx() || !Main.EnableCustomSoundEffect.Value || !OperatingSystem.IsWindows()) return;
 
@@ -64,13 +64,13 @@ public static class CustomSoundsManager
             fs.Close();
         }
 
-        StartPlay(path, volume, pitch, loop);
+        StartPlay(path, volume, pitch);
         Logger.Msg($"play sound：{sound}", "CustomSounds");
     }
 
     private static readonly Dictionary<string, AudioClip> audioCache = [];
 
-    private static void StartPlay(string path, float volume = 1f, float pitch = 1f, bool loop = false)
+    private static void StartPlay(string path, float volume = 1f, float pitch = 1f)
     {
         if (!audioCache.TryGetValue(path, out var clip) || !clip)
         {
@@ -81,8 +81,7 @@ public static class CustomSoundsManager
 
         if (clip)
         {
-            if (loop) SoundManager.Instance.PlaySound(clip, true, 25f);
-            else SoundManager.Instance.PlaySoundImmediate(clip, false, volume, pitch);
+            SoundManager.Instance.PlaySoundImmediate(clip, false, volume, pitch);
         }
     }
 

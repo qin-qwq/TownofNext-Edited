@@ -40,16 +40,6 @@ public static class Options
 
     // Custom Game Mode
     public static OptionItem GameMode;
-    public static CustomGameMode CurrentGameMode
-        => GameMode.GetInt() switch
-        {
-            1 => CustomGameMode.FFA,
-
-            2 => CustomGameMode.SpeedRun,
-            3 => CustomGameMode.TagMode,
-            4 => CustomGameMode.HidenSeekTONE, // HidenSeekTONE must be after other game modes
-            _ => CustomGameMode.Standard
-        };
     public static int prevGameMode = 0;
 
     public static OptionItem DraftHeader;
@@ -2112,6 +2102,7 @@ public static class Options
             .HideInTagMode()
             .HideInBonfireNight()
             .HideInCAR()
+            .HideInKingOfTheHill()
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
         // 梯子摔死
         LadderDeath = BooleanOptionItem.Create(60760, "LadderDeath", false, TabGroup.ModSettings, false)
@@ -2120,7 +2111,8 @@ public static class Options
             .HideInSpeedRun()
             .HideInTagMode()
             .HideInBonfireNight()
-            .HideInCAR();
+            .HideInCAR()
+            .HideInKingOfTheHill();
         LadderDeathChance = StringOptionItem.Create(60761, "LadderDeathChance", EnumHelper.GetAllNames<SpawnChance>()[1..], 0, TabGroup.ModSettings, false)
             .SetParent(LadderDeath);
 

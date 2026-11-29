@@ -47,8 +47,7 @@ internal class CopsAndRobbers : GameModeBase
     public static long StartedAt = 0;
     public static int NumJewels;
     public static int RefreshTime;
-    public static readonly List<byte> RobberList = [];
-    public static readonly List<byte> CaptureList = [];
+    public static readonly HashSet<byte> CaptureList = [];
     public static readonly List<byte> JewelList = [];
     public static readonly List<JewelState> Jewel = [];
     public static readonly List<Vector2> AllLocation = [];
@@ -62,7 +61,7 @@ internal class CopsAndRobbers : GameModeBase
             .SetGameMode(CustomGameMode.CopsAndRobbers)
             .SetColor(new Color32(135, 206, 250, byte.MaxValue));
 
-        GameTime = IntegerOptionItem.Create(Id + 1, "C&R_GameTime", (60, 600, 15), 300, TabGroup.ModSettings, false)
+        GameTime = IntegerOptionItem.Create(Id + 1, "GameTime", (60, 600, 15), 300, TabGroup.ModSettings, false)
             .SetGameMode(CustomGameMode.CopsAndRobbers)
             .SetColor(new Color32(135, 206, 250, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds)
@@ -152,7 +151,6 @@ internal class CopsAndRobbers : GameModeBase
         StartedAt = GetTimeStamp();
         NumJewels = 0;
         RefreshTime = JewelSpawnCooldown.GetInt();
-        RobberList.Clear();
         CaptureList.Clear();
         JewelList.Clear();
         Jewel.Clear();
@@ -196,21 +194,18 @@ internal class CopsAndRobbers : GameModeBase
             {
                 if (pc.Is(CustomRoles.Cop))
                 {
-                    pc.SetColor(1);
-
-                    var message = new RpcSetColorMessage(pc.NetId, pc.Data.NetId, 1);
-                    RpcUtils.LateBroadcastReliableMessage(message);
+                    pc.RpcSetColorV2(1);
                     if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(Prison.Position);
                 }
                 else if (pc.Is(CustomRoles.Robber) || pc.Is(CustomRoles.Disguiser))
                 {
-                    pc.SetColor(6);
-
-                    var message = new RpcSetColorMessage(pc.NetId, pc.Data.NetId, 6);
-                    RpcUtils.LateBroadcastReliableMessage(message);
+                    pc.RpcSetColorV2(6);
                     if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(Bag.Position);
                 }
-                pc.SetKillCooldown(CaptureCooldown.GetFloat());
+                if (pc.Is(CustomRoles.Cop))
+                    pc.SetKillCooldown(CaptureCooldown.GetFloat());
+                else if (pc.GetRoleClass() is Robber)
+                    pc.SetKillCooldown(RobberKillCooldown.GetFloat());
             }
         }, 3f, "C&R Add");
     }
@@ -255,12 +250,10 @@ internal class CopsAndRobbers : GameModeBase
             if (disguiser > 0)
             {
                 RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.Disguiser;
-                RobberList.Add(pc.PlayerId);
                 disguiser--;
                 continue;
             }
             RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.Robber;
-            RobberList.Add(pc.PlayerId);
         }
     }
 
@@ -268,7 +261,7 @@ internal class CopsAndRobbers : GameModeBase
     {
         StringBuilder builder = new();
 
-        int RobberCount = RobberList.Count;
+        int RobberCount = Main.EnumeratePlayerControls().Count(x => x.Is(CustomRoles.Robber) || x.Is(CustomRoles.Disguiser));
         int JewelCount = NumJewels;
         int CapturedCount = CaptureList.Count;
 
@@ -314,7 +307,6 @@ internal class CopsAndRobbers : GameModeBase
     public static void OnPlayerLeft(byte playerId)
     {
         if (CaptureList.Contains(playerId)) CaptureList.Remove(playerId);
-        if (RobberList.Contains(playerId)) RobberList.Remove(playerId);
     }
 
     public struct JewelState
@@ -376,7 +368,7 @@ class CopsAndRobbersGameEndPredicate : GameEndPredicate
 
         if (Main.AllPlayerControls.Count(x => x.Is(CustomRoles.Robber) || x.Is(CustomRoles.Disguiser)) == CopsAndRobbers.CaptureList.Count ||
             !Main.AllPlayerControls.Any(x => x.Is(CustomRoles.Robber) || x.Is(CustomRoles.Disguiser)) ||
-            GameModeBase.GetGameMode().GetGameModeClass().CurrentTime != -1 && GameModeBase.GetGameMode().GetGameModeClass().CurrentTime <= 0)
+            GameModeBase.GetGameMode().GetGameModeClass().TimeEnded)
         {
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Cop);
             Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.Cop)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
@@ -403,7 +395,6 @@ public class Cop : RoleBase
     public override CustomRoles Role => CustomRoles.Cop;
     public override CustomRoles ThisRoleBase => CustomRoles.Shapeshifter;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.None;
-    public override bool IsDesyncRole => false;
 
     public (bool, long, PlayerControl) CaptureState = (false, 0, null);
     public bool CaptureMode = true;
@@ -428,7 +419,7 @@ public class Cop : RoleBase
 
     public override bool HasTasks(NetworkedPlayerInfo player, CustomRoles role, bool ForRecompute) => false;
 
-    public override bool CanUseKillButton(PlayerControl pc) => true;
+    public override bool CanUseKillButton(PlayerControl pc) => CopsAndRobbers.CopCanKillRobber.GetBool();
 
     public override bool CanUseImpostorVentButton(PlayerControl pc) => false;
 
@@ -449,27 +440,27 @@ public class Cop : RoleBase
 
     public override bool OnCheckMurderAsKiller(PlayerControl killer, PlayerControl target)
     {
-        if (CopsAndRobbers.CaptureList.Contains(target.PlayerId) || target.Is(CustomRoles.Cop)) return false;
+        if (CopsAndRobbers.CaptureList.Contains(target.PlayerId) || target.Is(CustomRoles.Cop) || CaptureState.Item1) return false;
 
         if (target.GetRoleClass() is Robber r)
         {
             if (r.ReviveTime + CopsAndRobbers.RobberReviveCooldown.GetInt() + CopsAndRobbers.RobberInvincibilityCooldownAfterRevive.GetInt() > TimeStamp) return false;
         }
 
-        if (!CaptureState.Item1 && CaptureMode)
+        if (CaptureMode)
         {
             killer.SetKillCooldown(CopsAndRobbers.CaptureDuration.GetInt());
             CaptureState = (true, GetTimeStamp(), target);
+            SendRPC(target, 3);
             NotifyRoles(SpecifySeer: killer, SpecifyTarget: target, ForceLoop: true);
             return false;
         }
 
-        if (CopsAndRobbers.JewelList.Contains(target.PlayerId))
+        if (CopsAndRobbers.JewelList.Remove(target.PlayerId))
         {
-            CopsAndRobbers.JewelList.Remove(target.PlayerId);
+            SendRPC(target, 2);
         }
 
-        SendRPC(target, 2);
         NotifyRoles(SpecifyTarget: target);
 
         return true;
@@ -482,7 +473,7 @@ public class Cop : RoleBase
             if (ReviveTime + CopsAndRobbers.CopReviveCooldown.GetInt() < nowTime)
             {
                 player.RpcRevive();
-                player.RpcTeleport(CopsAndRobbers.Prison.Position);
+                player.RpcTeleport(CopsAndRobbers.Prison.Position, revive: true);
             }
         }
 
@@ -492,6 +483,7 @@ public class Cop : RoleBase
             if (!target.IsAlive())
             {
                 CaptureState = (false, 0, null);
+                SendRPC(null, 3);
                 NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
             }
             else
@@ -499,18 +491,20 @@ public class Cop : RoleBase
                 float range = ExtendedPlayerControl.GetKillDistances() + 0.5f;
                 float distance = GetDistance(player.GetCustomPosition(), CaptureState.Item3.GetCustomPosition());
 
-                if (distance <= range)
+                if (distance <= range && target.CanBeTeleported())
                 {
                     if (CaptureState.Item2 + CopsAndRobbers.CaptureDuration.GetInt() < nowTime)
                     {
                         CapturePlayer(player, target);
                         CaptureState = (false, 0, null);
+                        SendRPC(null, 3);
                         NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
                     }
                 }
                 else
                 {
                     CaptureState = (false, 0, null);
+                    SendRPC(null, 3);
                     NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
                     Logger.Info($"Canceled: {player.GetNameWithRole()}", "Cop");
                 }
@@ -527,12 +521,13 @@ public class Cop : RoleBase
 
     public void CapturePlayer(PlayerControl killer, PlayerControl target)
     {
+        if (!CopsAndRobbers.CaptureList.Add(target.PlayerId)) return;
+
         if (CopsAndRobbers.JewelList.Contains(target.PlayerId))
         {
             CopsAndRobbers.JewelList.Remove(target.PlayerId);
         }
 
-        CopsAndRobbers.CaptureList.Add(target.PlayerId);
         target.MarkDirtySettings();
         target.RpcTeleport(CopsAndRobbers.Prison.Position);
         var CapturedSkin = new NetworkedPlayerInfo.PlayerOutfit();
@@ -574,23 +569,35 @@ public class Cop : RoleBase
     {
         var targetId = reader.ReadByte();
         var id = reader.ReadInt32();
-        var target = targetId.GetPlayer();
 
-        if (id != 0 && CopsAndRobbers.JewelList.Contains(target.PlayerId)) CopsAndRobbers.JewelList.Remove(target.PlayerId);
-
-        if (id == 0)
+        switch (id)
         {
-            CaptureMode = !CaptureMode;
-        }
-        else
-        {
-            var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
+            case 0:
+                CaptureMode = !CaptureMode;
+                break;
 
-            var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
+            case 1:
+                CopsAndRobbers.JewelList.Remove(targetId);
+                if (CopsAndRobbers.CaptureList.Add(targetId))
+                {
+                    var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
 
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabCaptureTarget");
-            newPopUp.Show(target, 0);
+                    var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
+
+                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
+                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabCaptureTarget");
+                    newPopUp.Show(targetId.GetPlayer(), 0);
+                }
+                break;
+
+            case 2:
+                CopsAndRobbers.JewelList.Remove(targetId);
+                break;
+
+            case 3:
+                var target = targetId == byte.MaxValue ? null : targetId.GetPlayer();
+                CaptureState = (targetId.GetPlayer(), 0, target);
+                break;
         }
     }
 
@@ -638,7 +645,6 @@ public class Robber : RoleBase
     public override CustomRoles Role => CustomRoles.Robber;
     public override CustomRoles ThisRoleBase => CustomRoles.Shapeshifter;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.None;
-    public override bool IsDesyncRole => false;
 
     public long ReviveTime = 0;
 
@@ -650,7 +656,7 @@ public class Robber : RoleBase
     public override void ApplyGameOptions(IGameOptions opt, byte playerId)
     {
         opt.SetVision(false);
-        opt.SetFloat(FloatOptionNames.CrewLightMod, CopsAndRobbers.RobberVision.GetFloat());
+        opt.SetFloat(FloatOptionNames.ImpostorLightMod, CopsAndRobbers.RobberVision.GetFloat());
 
         Main.AllPlayerSpeed[playerId] = CopsAndRobbers.CaptureList.Contains(playerId) ? Main.MinSpeed : Main.RealOptionsData.GetFloat(FloatOptionNames.PlayerSpeedMod);
         AURoleOptions.PlayerSpeedMod = CopsAndRobbers.CaptureList.Contains(playerId) ? Main.MinSpeed : Main.RealOptionsData.GetFloat(FloatOptionNames.PlayerSpeedMod);
@@ -662,7 +668,7 @@ public class Robber : RoleBase
 
     public override bool HasTasks(NetworkedPlayerInfo player, CustomRoles role, bool ForRecompute) => false;
 
-    public override bool CanUseKillButton(PlayerControl pc) => !CopsAndRobbers.JewelList.Contains(pc.PlayerId) && !CopsAndRobbers.CaptureList.Contains(pc.PlayerId);
+    public override bool CanUseKillButton(PlayerControl pc) => CopsAndRobbers.RobberCanKillCop.GetBool() && !CopsAndRobbers.JewelList.Contains(pc.PlayerId) && !CopsAndRobbers.CaptureList.Contains(pc.PlayerId);
 
     public override void SetKillCooldown(byte id) => Main.AllPlayerKillCooldown[id] = CopsAndRobbers.RobberKillCooldown.GetFloat();
 
@@ -684,7 +690,7 @@ public class Robber : RoleBase
                 player.RpcRemoveAbilityCD();
                 player.RpcAddAbilityCD();
                 player.RpcRevive();
-                player.RpcTeleport(CopsAndRobbers.Bag.Position);
+                player.RpcTeleport(CopsAndRobbers.Bag.Position, revive: true);
             }
         }
     }
@@ -927,10 +933,7 @@ public class Disguiser : Robber
 
         if (player.GetAbilityUseLimit() > 0 && !player.HasAbilityCD())
         {
-            player.SetColor(1);
-
-            var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, 1);
-            RpcUtils.LateBroadcastReliableMessage(message);
+            player.RpcSetColorV2(1);
             AbilityTime = (true, AbilityDuration.GetFloat());
             SendRPC(player, 4);
             NotifyRoles(SpecifyTarget: player);
@@ -948,10 +951,7 @@ public class Disguiser : Robber
             {
                 if (!CopsAndRobbers.CaptureList.Contains(player.PlayerId))
                 {
-                    player.SetColor(6);
-
-                    var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, 6);
-                    RpcUtils.LateBroadcastReliableMessage(message);
+                    player.RpcSetColorV2(6);
                 }
                 AbilityTime = (false, 0f);
                 SendRPC(player, 4);

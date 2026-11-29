@@ -786,11 +786,15 @@ public static class RpcSetRoleReplacer
     {
         foreach (var (playerId, role) in RoleAssign.RoleResult)
         {
+            if (Utils.GetPlayerById(playerId))
+                Main.PlayerStates[playerId].SetMainRole(role, false);
+        }
+
+        foreach (var (playerId, role) in RoleAssign.RoleResult)
+        {
             var player = Utils.GetPlayerById(playerId);
 
             if (!player) continue;
-
-            Main.PlayerStates[playerId].SetMainRole(role, false);
 
             if (role.IsDesyncRole())
             {
@@ -807,6 +811,10 @@ public static class RpcSetRoleReplacer
                     if (player.PlayerId == target.PlayerId)
                     {
                         RoleMap[(player.PlayerId, target.PlayerId)] = (BaseRole.GetRoleTypesDirect(), role);
+                    }
+                    else if (GameModeBase.GetGameMode() != CustomGameMode.Standard && player.IsSameTeammate(target))
+                    {
+                        RoleMap[(player.PlayerId, target.PlayerId)] = (targetCustomRole.GetRoleTypes(), targetCustomRole);
                     }
                     else
                     {

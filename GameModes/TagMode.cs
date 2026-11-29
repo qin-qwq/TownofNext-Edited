@@ -270,13 +270,7 @@ public class TZombie : RoleBase
     public override void Add(byte playerId)
     {
         var player = GetPlayerById(playerId);
-        if (AmongUsClient.Instance.AmHost)
-        {
-            player.SetColor(2);
-
-            var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, 2);
-            RpcUtils.LateBroadcastReliableMessage(message);
-        }
+        player.RpcSetColorV2(2);
     }
 
     public override void ApplyGameOptions(IGameOptions opt, byte playerId)
@@ -333,7 +327,7 @@ public class TZombie : RoleBase
 
         target.GetRoleClass()?.OnRemove(target.PlayerId);
         target.RpcSetCustomRole(CustomRoles.TZombie);
-        target.RpcSetRoleDesync(RoleTypes.Impostor, target.GetClientId());
+        target.RpcChangeRoleBasis(CustomRoles.TZombie);
         target.GetRoleClass()?.OnAdd(target.PlayerId);
         killer.SetKillCooldown(TagMode.ZombieKcd.GetFloat(), target, true);
         killer.ResetKillCooldown();
@@ -392,12 +386,9 @@ public class TCrewmate : RoleBase
     public override void Add(byte playerId)
     {
         var player = GetPlayerById(playerId);
-        if (AmongUsClient.Instance.AmHost && player.Data.Outfits[PlayerOutfitType.Default].ColorId == 2)
+        if (player.Data.Outfits[PlayerOutfitType.Default].ColorId == 2)
         {
-            player.SetColor(13);
-
-            var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, 13);
-            RpcUtils.LateBroadcastReliableMessage(message);
+            player.RpcSetColorV2(13);
         }
         playerId.SetAbilityUseLimit(TagMode.CrewmateVentLimit.GetFloat());
         ProtectState = (false, 0f);

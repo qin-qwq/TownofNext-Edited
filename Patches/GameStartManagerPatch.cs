@@ -285,6 +285,15 @@ public class GameStartManagerPatch
                     Utils.SendMessage(msg, sendOption: Hazel.SendOption.None);
                 }
 
+                if (GameStates.IsNormalGame && !CustomGameModeManager.CurrentGameMode.GetGameModeClass().OpeningHours && (!PlayerControl.LocalPlayer.FriendCode.CanUseDev() || Main.BetaBuildURL.Value == ""))
+                {
+                    Logger.SendInGame(string.Format(GetString("Warning.GameModeNotEnabled"), GetString($"{CustomGameModeManager.CurrentGameMode}")));
+                    Options.GameMode.SetValue(0);
+                    Options.prevGameMode = Options.GameMode.GetInt();
+                    AlredyBegin = false;
+                    return;
+                }
+
                 GameStartManagerBeginGamePatch.DoTasksForBeginGame();
 
                 GameStartManager.Instance.startState = GameStartManager.StartingStates.Countdown;
@@ -316,9 +325,9 @@ public class GameStartManagerBeginGamePatch
             return false;
         }
 
-        if (GameStates.IsNormalGame && !Options.CurrentGameMode.GetGameModeClass().OpeningHours && (!PlayerControl.LocalPlayer.FriendCode.CanUseDev() || Main.BetaBuildURL.Value == ""))
+        if (GameStates.IsNormalGame && !CustomGameModeManager.CurrentGameMode.GetGameModeClass().OpeningHours && (!PlayerControl.LocalPlayer.FriendCode.CanUseDev() || Main.BetaBuildURL.Value == ""))
         {
-            Logger.SendInGame(string.Format(GetString("Warning.GameModeNotEnabled"), GetString($"{Options.CurrentGameMode}")));
+            Logger.SendInGame(string.Format(GetString("Warning.GameModeNotEnabled"), GetString($"{CustomGameModeManager.CurrentGameMode}")));
             Options.GameMode.SetValue(0);
             Options.prevGameMode = Options.GameMode.GetInt();
             return false;
@@ -360,12 +369,6 @@ public class GameStartManagerBeginGamePatch
             else if (GameStates.IsHideNSeek)
                 Main.HideNSeekOptions.MapId = 3;
         }
-
-        //if (GameStates.IsNormalGame && Options.IsActiveDleks)
-        //{
-        //    Logger.SendInGame(GetString("Warning.BrokenVentsInDleksSendInGame"));
-        //    Utils.SendMessage(GetString("Warning.BrokenVentsInDleksMessage"), title: Utils.ColorString(Utils.GetRoleColor(CustomRoles.NiceMini), GetString("WarningTitle")));
-        //}
 
         IGameOptions opt = GameStates.IsNormalGame
             ? Main.NormalOptions.CastFast<IGameOptions>()

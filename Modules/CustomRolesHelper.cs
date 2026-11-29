@@ -27,7 +27,7 @@ public static class CustomRolesHelper
     }
     public static bool OtherGameModesRole(this CustomRoles role)
     {
-        return role is CustomRoles.Disguiser;
+        return role.GetCustomRoleType() is Custom_RoleType.None;
     }
     public static CustomRoles GetVNRole(this CustomRoles role) // RoleBase: Impostor, Shapeshifter, Crewmate, Engineer, Scientist
     {

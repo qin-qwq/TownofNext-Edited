@@ -199,7 +199,7 @@ internal class FortuneTeller : RoleBase
         {
             List<CustomRoles[]> completeRoleList = EnumHelper.Achunk<CustomRoles>(chunkSize: 6, shuffle: true, exclude: (x) => !x.IsGhostRole() && !x.IsAdditionRole() &&
             !x.IsVanilla() && !x.OtherGameModesRole() && x is not CustomRoles.NotAssigned and not CustomRoles.ChiefOfPolice and not CustomRoles.Killer and not
-            CustomRoles.GM and not CustomRoles.Apocalypse and not CustomRoles.Coven and not CustomRoles.RDeputy);
+            CustomRoles.GM and not CustomRoles.Apocalypse and not CustomRoles.Coven);
 
             var targetRole = target.GetCustomRole();
             string text = string.Empty;

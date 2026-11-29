@@ -36,8 +36,8 @@ internal class BonfireNight : GameModeBase
     public static OptionItem SakuraWoodGrowthTime;
     public static OptionItem MaximumSakuraWoodRefreshQuantity;
 
-    public static TeamState RedTeamState;
-    public static TeamState BlueTeamState;
+    public static TeamState PurpleTeamState;
+    public static TeamState CyanTeamState;
     public static TeamState FireThiefState;
 
     public static long StartedAt = 0;
@@ -64,7 +64,7 @@ internal class BonfireNight : GameModeBase
             .SetGameMode(CustomGameMode.BonfireNight)
             .SetColor(new Color32(255, 140, 0, byte.MaxValue));
 
-        GameTime = IntegerOptionItem.Create(Id + 2, "BonfireNight_GameTime", (60, 600, 15), 300, TabGroup.ModSettings, false)
+        GameTime = IntegerOptionItem.Create(Id + 2, "GameTime", (60, 600, 15), 300, TabGroup.ModSettings, false)
             .SetGameMode(CustomGameMode.BonfireNight)
             .SetColor(new Color32(255, 140, 0, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds)
@@ -79,11 +79,11 @@ internal class BonfireNight : GameModeBase
             .SetColor(new Color32(255, 140, 0, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds)
             .SetHeader(true);
-        ReviveCooldown = FloatOptionItem.Create(Id + 5, "BonfireNight_ReviveCooldown", (2.5f, 300f, 2.5f), 10f, TabGroup.ModSettings, false)
+        ReviveCooldown = FloatOptionItem.Create(Id + 5, "ReviveCooldown", (2.5f, 300f, 2.5f), 10f, TabGroup.ModSettings, false)
             .SetGameMode(CustomGameMode.BonfireNight)
             .SetColor(new Color32(255, 140, 0, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds);
-        InvincibilityCooldownAfterRevive = IntegerOptionItem.Create(Id + 14, "BonfireNight_InvincibilityCooldownAfterRevive", (0, 300, 1), 5, TabGroup.ModSettings, false)
+        InvincibilityCooldownAfterRevive = IntegerOptionItem.Create(Id + 14, "InvincibilityCooldownAfterRevive", (0, 300, 1), 5, TabGroup.ModSettings, false)
             .SetGameMode(CustomGameMode.BonfireNight)
             .SetColor(new Color32(255, 140, 0, byte.MaxValue))
             .SetValueFormat(OptionFormat.Seconds);
@@ -151,8 +151,8 @@ internal class BonfireNight : GameModeBase
         switch (GetActiveMapName())
         {
             case MapNames.Skeld:
-                RedTeamState.Position = new Vector2(-9.0f, -4.0f);
-                BlueTeamState.Position = new Vector2(4.0f, -15.5f);
+                PurpleTeamState.Position = new Vector2(-9.0f, -4.0f);
+                CyanTeamState.Position = new Vector2(4.0f, -15.5f);
                 FireThiefState.Position = new Vector2(4.5f, -7.9f);
                 SakuraTree1.Position = new Vector2(9.3f, 1.0f);
                 SakuraTree2.Position = new Vector2(-17.0f, -13.5f);
@@ -162,8 +162,8 @@ internal class BonfireNight : GameModeBase
                 Tree4.Position = new Vector2(16.5f, -4.8f);
                 break;
             case MapNames.MiraHQ:
-                RedTeamState.Position = new Vector2(25.5f, 2.0f);
-                BlueTeamState.Position = new Vector2(9.5f, 12.0f);
+                PurpleTeamState.Position = new Vector2(25.5f, 2.0f);
+                CyanTeamState.Position = new Vector2(9.5f, 12.0f);
                 FireThiefState.Position = new Vector2(-4.5f, 2.0f);
                 SakuraTree1.Position = new Vector2(15.3f, 3.8f);
                 SakuraTree2.Position = new Vector2(17.8f, 23.0f);
@@ -173,8 +173,8 @@ internal class BonfireNight : GameModeBase
                 Tree4.Position = new Vector2(2.5f, 10.5f);
                 break;
             case MapNames.Polus:
-                RedTeamState.Position = new Vector2(36.5f, -7.5f);
-                BlueTeamState.Position = new Vector2(2.3f, -24.0f);
+                PurpleTeamState.Position = new Vector2(36.5f, -7.5f);
+                CyanTeamState.Position = new Vector2(2.3f, -24.0f);
                 FireThiefState.Position = new Vector2(21.75f, -25.15f);
                 SakuraTree1.Position = new Vector2(26.0f, -17.0f);
                 SakuraTree2.Position = new Vector2(9.5f, -12.5f);
@@ -184,8 +184,8 @@ internal class BonfireNight : GameModeBase
                 Tree4.Position = new Vector2(24.0f, -22.5f);
                 break;
             case MapNames.Airship:
-                RedTeamState.Position = new Vector2(-10.3f, -5.9f);
-                BlueTeamState.Position = new Vector2(33.5f, -1.5f);
+                PurpleTeamState.Position = new Vector2(-10.3f, -5.9f);
+                CyanTeamState.Position = new Vector2(33.5f, -1.5f);
                 FireThiefState.Position = new Vector2(6.35f, 2.5f);
                 SakuraTree1.Position = new Vector2(-8.9f, 12.2f);
                 SakuraTree2.Position = new Vector2(16.3f, -8.8f);
@@ -195,8 +195,8 @@ internal class BonfireNight : GameModeBase
                 Tree4.Position = new Vector2(15.5f, 0f);
                 break;
             case MapNames.Fungle:
-                RedTeamState.Position = new Vector2(-16.9f, 5.5f);
-                BlueTeamState.Position = new Vector2(12.5f, 9.6f);
+                PurpleTeamState.Position = new Vector2(-16.9f, 5.5f);
+                CyanTeamState.Position = new Vector2(12.5f, 9.6f);
                 FireThiefState.Position = new Vector2(-4.2f, -7.9f);
                 SakuraTree1.Position = new Vector2(2.3f, 4.3f);
                 SakuraTree2.Position = new Vector2(20.9f, 13.4f);
@@ -206,8 +206,8 @@ internal class BonfireNight : GameModeBase
                 Tree4.Position = new Vector2(21.9f, 3.2f);
                 break;
             case MapNames.Dleks:
-                RedTeamState.Position = new Vector2(9.0f, -4.0f);
-                BlueTeamState.Position = new Vector2(-4.0f, -15.5f);
+                PurpleTeamState.Position = new Vector2(9.0f, -4.0f);
+                CyanTeamState.Position = new Vector2(-4.0f, -15.5f);
                 FireThiefState.Position = new Vector2(-4.5f, -7.9f);
                 SakuraTree1.Position = new Vector2(-9.3f, 1.0f);
                 SakuraTree2.Position = new Vector2(17.0f, -13.5f);
@@ -226,8 +226,8 @@ internal class BonfireNight : GameModeBase
         _ = new LateTask(() =>
         {
             if (!GameStates.IsInGame || GameStates.IsEnded) return;
-            RedTeamState.Bonfire = new(RedTeamState.Position, 1);
-            BlueTeamState.Bonfire = new(BlueTeamState.Position, 2);
+            PurpleTeamState.Bonfire = new(PurpleTeamState.Position, 1);
+            CyanTeamState.Bonfire = new(CyanTeamState.Position, 2);
             if (FireThief) FireThiefState.Bonfire = new(FireThiefState.Position, 3);
             SakuraTree1.SakuraTree = new(SakuraTree1.Position);
             SakuraTree2.SakuraTree = new(SakuraTree2.Position);
@@ -238,28 +238,19 @@ internal class BonfireNight : GameModeBase
 
             foreach (var pc in Main.EnumerateAlivePlayerControls())
             {
-                if (pc.Is(CustomRoles.RWoodCollector))
+                if (pc.Is(CustomRoles.PWoodCollector))
                 {
-                    pc.SetColor(0);
-
-                    var message = new RpcSetColorMessage(pc.NetId, pc.Data.NetId, 0);
-                    RpcUtils.LateBroadcastReliableMessage(message);
-                    if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(RedTeamState.Position);
+                    pc.RpcSetColorV2(8);
+                    if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(PurpleTeamState.Position);
                 }
-                else if (pc.Is(CustomRoles.BWoodCollector))
+                else if (pc.Is(CustomRoles.CWoodCollector))
                 {
-                    pc.SetColor(1);
-
-                    var message = new RpcSetColorMessage(pc.NetId, pc.Data.NetId, 1);
-                    RpcUtils.LateBroadcastReliableMessage(message);
-                    if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(BlueTeamState.Position);
+                    pc.RpcSetColorV2(10);
+                    if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(CyanTeamState.Position);
                 }
                 else
                 {
-                    pc.SetColor(15);
-
-                    var message = new RpcSetColorMessage(pc.NetId, pc.Data.NetId, 15);
-                    RpcUtils.LateBroadcastReliableMessage(message);
+                    pc.RpcSetColorV2(15);
                     if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(FireThiefState.Position);
                 }
                 pc.SetKillCooldown(KillCooldown.GetFloat());
@@ -320,7 +311,7 @@ internal class BonfireNight : GameModeBase
             }
         }
         var fireThief = AllPlayers.Count % 2 != 0 ? 1 : 0;
-        var redTeam = (int)(AllPlayers.Count * 0.5);
+        var PurpleTeam = (int)(AllPlayers.Count * 0.5);
         foreach (var pc in AllPlayers)
         {
             if (fireThief > 0)
@@ -330,13 +321,13 @@ internal class BonfireNight : GameModeBase
                 fireThief--;
                 continue;
             }
-            else if (redTeam > 0)
+            else if (PurpleTeam > 0)
             {
-                RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.RWoodCollector;
-                redTeam--;
+                RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.PWoodCollector;
+                PurpleTeam--;
                 continue;
             }
-            RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.BWoodCollector;
+            RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.CWoodCollector;
         }
     }
 
@@ -345,9 +336,9 @@ internal class BonfireNight : GameModeBase
     public override string GetGameState(string taskText = null, bool forGameEnd = false)
     {
         StringBuilder builder = new();
-        builder.Append(ColorString(Color.red, GetString("RedTeamWoodNum")) + $": {BonfireState.Item1}");
+        builder.Append(ColorString(GetRoleColor(CustomRoles.PWoodCollector), GetString("PurpleTeamWoodNum")) + $": {BonfireState.Item1}");
         builder.AppendLine();
-        builder.Append(ColorString(Color.blue, GetString("BlueTeamWoodNum")) + $": {BonfireState.Item2}");
+        builder.Append(ColorString(GetRoleColor(CustomRoles.CWoodCollector), GetString("CyanTeamWoodNum")) + $": {BonfireState.Item2}");
         if (FireThief)
         {
             builder.AppendLine();
@@ -358,12 +349,12 @@ internal class BonfireNight : GameModeBase
 
     public override void AppendKcount(StringBuilder builder)
     {
-        int RedCount = Main.AllAlivePlayerControls.Count(x => x.Is(CustomRoles.RWoodCollector));
-        int BlueCount = Main.AllAlivePlayerControls.Count(x => x.Is(CustomRoles.BWoodCollector));
+        int PurpleCount = Main.AllAlivePlayerControls.Count(x => x.Is(CustomRoles.PWoodCollector));
+        int CyanCount = Main.AllAlivePlayerControls.Count(x => x.Is(CustomRoles.CWoodCollector));
         int fireThiefCount = Main.AllAlivePlayerControls.Count(x => x.Is(CustomRoles.FireThief));
 
-        builder.Append(string.Format(GetString("Remaining.BonfireNightRed"), RedCount));
-        builder.Append(string.Format("\n\r" + GetString("Remaining.BonfireNightBlue"), BlueCount));
+        builder.Append(string.Format(GetString("Remaining.BonfireNightPurple"), PurpleCount));
+        builder.Append(string.Format("\n\r" + GetString("Remaining.BonfireNightCyan"), CyanCount));
         builder.Append(string.Format("\n\r" + GetString("Remaining.BonfireNightFireThief"), fireThiefCount));
     }
 
@@ -371,17 +362,17 @@ internal class BonfireNight : GameModeBase
     {
         switch (a)
         {
-            case "r":
-                Draw.Item1 = GetString("RedTeam") + GetString("Wins");
-                Draw.Item2 = "ff0000";
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.RedTeam);
-                Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.RWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
+            case "p":
+                Draw.Item1 = GetString("PurpleTeam") + GetString("Wins");
+                Draw.Item2 = "800080";
+                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.PurpleTeam);
+                Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.PWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
-            case "b":
-                Draw.Item1 = GetString("BlueTeam") + GetString("Wins");
-                Draw.Item2 = "0000ff";
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.BlueTeam);
-                Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.BWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
+            case "c":
+                Draw.Item1 = GetString("CyanTeam") + GetString("Wins");
+                Draw.Item2 = "0094a3";
+                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.CyanTeam);
+                Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.CWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
             case "f":
                 Draw.Item1 = GetString("FireThief") + GetString("Wins");
@@ -488,32 +479,32 @@ class BonfireNightGameEndPredicate : GameEndPredicate
     {
         reason = GameOverReason.ImpostorsByKill;
 
-        bool hasRed = false, hasBlue = false, hasFireThief = false;
+        bool hasPerple = false, hasCyan = false, hasFireThief = false;
         foreach (var player in Main.EnumeratePlayerControls())
         {
             switch (player.GetCustomRole())
             {
-                case CustomRoles.RWoodCollector: hasRed = true; break;
-                case CustomRoles.BWoodCollector: hasBlue = true; break;
+                case CustomRoles.PWoodCollector: hasPerple = true; break;
+                case CustomRoles.CWoodCollector: hasCyan = true; break;
                 case CustomRoles.FireThief: hasFireThief = true; break;
             }
         }
 
-        if (!hasBlue && !hasFireThief)
+        if (!hasCyan && !hasFireThief)
         {
             reason = GameOverReason.ImpostorDisconnect;
             BonfireNight.SetWinner("r");
             return true;
         }
 
-        if (!hasRed && !hasFireThief)
+        if (!hasPerple && !hasFireThief)
         {
             reason = GameOverReason.ImpostorDisconnect;
             BonfireNight.SetWinner("b");
             return true;
         }
 
-        if (!hasBlue && !hasRed)
+        if (!hasCyan && !hasPerple)
         {
             reason = GameOverReason.ImpostorDisconnect;
             BonfireNight.SetWinner("f");
@@ -538,7 +529,7 @@ class BonfireNightGameEndPredicate : GameEndPredicate
             return true;
         }
 
-        if (GameModeBase.GetGameMode().GetGameModeClass().CurrentTime != -1 && GameModeBase.GetGameMode().GetGameModeClass().CurrentTime <= 0)
+        if (GameModeBase.GetGameMode().GetGameModeClass().TimeEnded)
         {
             reason = GameOverReason.CrewmatesByTask;
             var (a, b, c) = BonfireNight.BonfireState;
@@ -554,10 +545,10 @@ class BonfireNightGameEndPredicate : GameEndPredicate
             switch (maxIndex)
             {
                 case 0:
-                    BonfireNight.SetWinner("r");
+                    BonfireNight.SetWinner("p");
                     break;
                 case 1:
-                    BonfireNight.SetWinner("b");
+                    BonfireNight.SetWinner("c");
                     break;
                 case 2:
                     BonfireNight.SetWinner("f");
@@ -578,7 +569,6 @@ public class FireThief : RoleBase
     public override CustomRoles Role => CustomRoles.FireThief;
     public override CustomRoles ThisRoleBase => CustomRoles.Shapeshifter;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.None;
-    public override bool IsDesyncRole => true;
 
     public static readonly Dictionary<byte, int> WoodNum = [];
     public static readonly Dictionary<byte, int> MaxNum = [];
@@ -637,14 +627,14 @@ public class FireThief : RoleBase
                 player.RpcRevive();
                 switch (player.GetCustomRole())
                 {
-                    case CustomRoles.RWoodCollector:
-                        player.RpcTeleport(BonfireNight.RedTeamState.Position);
+                    case CustomRoles.PWoodCollector:
+                        player.RpcTeleport(BonfireNight.PurpleTeamState.Position, revive: true);
                         break;
-                    case CustomRoles.BWoodCollector:
-                        player.RpcTeleport(BonfireNight.BlueTeamState.Position);
+                    case CustomRoles.CWoodCollector:
+                        player.RpcTeleport(BonfireNight.CyanTeamState.Position, revive: true);
                         break;
                     case CustomRoles.FireThief:
-                        player.RpcTeleport(BonfireNight.FireThiefState.Position);
+                        player.RpcTeleport(BonfireNight.FireThiefState.Position, revive: true);
                         break;
                 }
             }
@@ -656,16 +646,16 @@ public class FireThief : RoleBase
         var role = player.GetCustomRole();
         var bonfirePosition = role switch
         {
-            CustomRoles.RWoodCollector => BonfireNight.RedTeamState.Position,
-            CustomRoles.BWoodCollector => BonfireNight.BlueTeamState.Position,
+            CustomRoles.PWoodCollector => BonfireNight.PurpleTeamState.Position,
+            CustomRoles.CWoodCollector => BonfireNight.CyanTeamState.Position,
             _ => BonfireNight.FireThiefState.Position
         };
         if ((player.GetCustomPosition() - bonfirePosition).sqrMagnitude > 1f) return;
 
         switch (role)
         {
-            case CustomRoles.RWoodCollector: BonfireNight.BonfireState.Item1 += wood; break;
-            case CustomRoles.BWoodCollector: BonfireNight.BonfireState.Item2 += wood; break;
+            case CustomRoles.PWoodCollector: BonfireNight.BonfireState.Item1 += wood; break;
+            case CustomRoles.CWoodCollector: BonfireNight.BonfireState.Item2 += wood; break;
             case CustomRoles.FireThief: BonfireNight.BonfireState.Item3 += wood; break;
             default: return;
         }
@@ -718,13 +708,13 @@ public class FireThief : RoleBase
 
         if (player.Is(CustomRoles.FireThief) && BonfireNight.FireThiefCanStealWood.GetBool() && WoodNum[player.PlayerId] < max)
         {
-            if ((BonfireNight.RedTeamState.Position - position).sqrMagnitude <= 1f && BonfireNight.BonfireState.Item1 > 0)
+            if ((BonfireNight.PurpleTeamState.Position - position).sqrMagnitude <= 1f && BonfireNight.BonfireState.Item1 > 0)
             {
                 WoodNum[player.PlayerId]++;
                 BonfireNight.BonfireState.Item1--;
             }
 
-            if (WoodNum[player.PlayerId] < max && (BonfireNight.BlueTeamState.Position - position).sqrMagnitude <= 1f && BonfireNight.BonfireState.Item2 > 0)
+            if (WoodNum[player.PlayerId] < max && (BonfireNight.CyanTeamState.Position - position).sqrMagnitude <= 1f && BonfireNight.BonfireState.Item2 > 0)
             {
                 WoodNum[player.PlayerId]++;
                 BonfireNight.BonfireState.Item2--;
@@ -779,8 +769,8 @@ public class FireThief : RoleBase
         if (seer.IsModded()) return string.Empty;
 
         var time = BonfireNight.StartedAt + BonfireNight.GameTime.GetInt() - GetTimeStamp();
-        var timeText = $"{GetString("BonfireNight_GameTime")}: {time}s";
-        var gameState = CustomGameMode.BonfireNight.GetGameModeClass().GetGameState();
+        var timeText = $"{GetString("GameTime")}: {time}s";
+        var gameState = CustomGameMode.BonfireNight.GetGameModeClass().GetGameState().TrimStart();
 
         return $"{gameState}\n{timeText}";
     }

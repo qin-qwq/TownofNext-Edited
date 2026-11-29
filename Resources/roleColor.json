@@ -264,12 +264,15 @@
   "TreasureHunter": "#d0a12d",
   "Logos": "#cdf1ff",
   "Philosopher": "#cdf1ff",
-  "RWoodCollector": "#ff0000",
-  "BWoodCollector": "#0000ff",
+  "PWoodCollector": "#800080",
+  "CWoodCollector": "#0094a3",
   "FireThief": "#a9a9a9",
   "RDeputy": "#f8d86e",
   "Cop": "#007bff",
   "Robber": "#ff8c00",
   "Disguiser": "#deb887",
-  "Notary": "#e5ff35"
+  "Notary": "#e5ff35",
+  "YellowWarrior": "#ffff00",
+  "GreenWarrior": "#00ff00",
+  "Usurper": "#a9a9a9"
 }

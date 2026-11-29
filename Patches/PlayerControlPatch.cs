@@ -441,7 +441,7 @@ class MurderPlayerPatch
             }
 
             if (!target.IsProtected() && !Main.OvverideOutfit.ContainsKey(target.PlayerId) && !Camouflage.ResetSkinAfterDeathPlayers.Contains(target.PlayerId) &&
-                GameModeBase.GetGameMode() != CustomGameMode.BonfireNight)
+                GameModeBase.GetGameMode() == CustomGameMode.Standard)
             {
                 Camouflage.ResetSkinAfterDeathPlayers.Add(target.PlayerId);
                 Camouflage.RpcSetSkin(target, ForceRevert: true, RevertToDefault: true);
@@ -1851,8 +1851,8 @@ class CoEnterVentPatch
             foreach (var nextvent in vent.NearbyVents.ToList())
             {
                 if (nextvent == null) continue;
-                // Skip current vent or ventid 5 in Dleks to prevent stuck
-                if (nextvent.Id == id || (GameStates.DleksIsActive && id is 5 && nextvent.Id is 6)) continue;
+                // Skip current vent
+                if (nextvent.Id == id) continue;
                 CustomRoleManager.BlockedVentsList[instance.myPlayer.PlayerId].Add(nextvent.Id);
                 playerRoleClass.LastBlockedMoveInVentVents.Add(nextvent.Id);
             }
@@ -2319,6 +2319,12 @@ class PlayerControlSetRolePatch
         // Ghost assign
         if (roleType is RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost)
         {
+            if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
+            {
+                roleType = RoleTypes.GuardianAngel;
+                return true;
+            }
+
             try
             {
                 GhostRoleAssign.GhostAssignPatch(__instance); // Sets customrole ghost if succeed
@@ -2351,7 +2357,6 @@ class PlayerControlSetRolePatch
                 }
 
                 if (target.Is(CustomRoles.EvilSpirit)) GhostRoles[seer] = RoleTypes.GuardianAngel;
-                if (GameModeBase.GetGameMode() != CustomGameMode.Standard) GhostRoles[seer] = RoleTypes.SpiritGuide;
             }
             // If all players see player as Influencer
             if (GhostRoles.All(kvp => kvp.Value == RoleTypes.SpiritGuide))

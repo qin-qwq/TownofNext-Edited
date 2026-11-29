@@ -98,6 +98,13 @@ public static class LobbyViewSettingsPanePatch
             maskBg.localPosition = new(-1.4794f, -2.0039f, -0.1f);
             maskBg.localScale = new(12.4155f, 7.2925f, 1f);
 
+            var maskBounds = __instance.backgroundMask.localBounds;
+            var scrollHitbox = maskBg.gameObject.AddComponent<BoxCollider2D>();
+            scrollHitbox.offset = maskBounds.center;
+            scrollHitbox.size = maskBounds.size;
+            __instance.scrollBar.Colliders = new Collider2D[] { scrollHitbox };
+            __instance.scrollBar.ClickMask = scrollHitbox;
+
             yield return null;
 
             // #### Patch info panel origin ####
@@ -252,9 +259,9 @@ public static class LobbyViewSettingsPanePatch
 
             // Change game mode text & position
             __instance.gameModeText.DestroyTranslator();
-            __instance.gameModeText.text = GetString(Options.CurrentGameMode.ToString());
-            __instance.gameModeText.color = Main.GameModeColors[Options.CurrentGameMode];
-            LastGameModeSelected = Options.CurrentGameMode;
+            __instance.gameModeText.text = GetString(CustomGameModeManager.CurrentGameMode.ToString());
+            __instance.gameModeText.color = Main.GameModeColors[CustomGameModeManager.CurrentGameMode];
+            LastGameModeSelected = CustomGameModeManager.CurrentGameMode;
             yield return null;
 
             // Create button "Show Only Enabled Roles"
@@ -458,7 +465,7 @@ public static class LobbyViewSettingsPanePatch
             __instance.taskTabButton.activeSprites.GetComponent<SpriteRenderer>().color = new(0.2f, 0.2f, 0.2f);
             __instance.taskTabButton.selectedSprites.GetComponent<SpriteRenderer>().color = new(0.1f, 0.1f, 0.1f);
 
-            LastGameModeSelected = Options.CurrentGameMode;
+            LastGameModeSelected = CustomGameModeManager.CurrentGameMode;
 
             __instance.ChangeTab(LastTabPressed);
         }, 0.3f, "ChangeTab", shoudLog: false);
@@ -629,7 +636,7 @@ public static class LobbyViewSettingsPanePatch
                 if (option.Tab != tabName) continue;
                 BaseGameSetting data = GameOptionsMenuPatch.GetSetting(option);
 
-                bool enabledOrNotCollapsed = !option.IsHiddenOn(Options.CurrentGameMode, true) && option.Parent?.GetBool() is null or true;
+                bool enabledOrNotCollapsed = !option.IsHiddenOn(CustomGameModeManager.CurrentGameMode, true) && option.Parent?.GetBool() is null or true;
                 // Title
                 if (data == null && option is TextOptionItem toi)
                 {
@@ -794,12 +801,12 @@ public static class LobbyViewSettingsPanePatch
                 if (option.Tab != tabName) continue;
                 if (option.GameMode is not CustomGameMode.All && option.GameMode != LastGameModeSelected)
                 {
-                    if (!(/*LastGameModeSelected == CustomGameMode.RoundUp && */option.GameMode == CustomGameMode.Standard))
-                        continue;
+                    /*if (!(LastGameModeSelected == CustomGameMode.RoundUp && option.GameMode == CustomGameMode.Standard))
+                        continue;*/
                 }
 
-                var enabledOrNotCollapsed = !option.IsHiddenOn(Options.CurrentGameMode, true) && option.Parent?.GetBool() is null or true;
-                var enabled = !option.IsHiddenOn(Options.CurrentGameMode, true, false) && option.Parent?.GetBool() is null or true;
+                var enabledOrNotCollapsed = !option.IsHiddenOn(CustomGameModeManager.CurrentGameMode, true) && option.Parent?.GetBool() is null or true;
+                var enabled = !option.IsHiddenOn(CustomGameModeManager.CurrentGameMode, true, false) && option.Parent?.GetBool() is null or true;
                 BaseGameSetting data = GameOptionsMenuPatch.GetSetting(option);
                 string titleName = option.GetName(disableColor: true).Trim('★', ' ').RemoveHtmlTags();
                 string realName = option.Name;
@@ -1152,7 +1159,7 @@ public static class LobbyViewSettingsPanePatch
         while (true)
         {
             if (o == null) return true;
-            if (o.IsHiddenOn(Options.CurrentGameMode, true, checkCollapsedSection) || !o.GetBool()) return false;
+            if (o.IsHiddenOn(CustomGameModeManager.CurrentGameMode, true, checkCollapsedSection) || !o.GetBool()) return false;
             o = o.Parent;
         }
     }

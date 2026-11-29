@@ -49,7 +49,7 @@ public static class GuessManager
             {
                 if (msg.StartsWith("/" + comm))
                 {
-                    msg = msg.Replace("/" + comm, string.Empty);
+                    msg = msg.Replace("/" + comm, string.Empty).Trim();
                     return true;
                 }
             }
@@ -1046,7 +1046,7 @@ public static class GuessManager
                     or CustomRoles.RDeputy
                     || (role.IsTNA() && !Options.TransformedNeutralApocalypseCanBeGuessed.GetBool())) continue;
 
-                if (role.GetStaticRoleClass().ThisRoleType is Custom_RoleType.None) continue;
+                if (role.OtherGameModesRole()) continue;
 
                 CreateRole(role);
             }

@@ -20,13 +20,15 @@ public static class CustomRoleManager
     public static readonly Dictionary<CustomRoles, IAddon> AddonClasses = [];
     public static RoleBase GetStaticRoleClass(this CustomRoles role)
     {
-        if (role is CustomRoles.RWoodCollector or CustomRoles.BWoodCollector) return new FireThief();
+        if (role is CustomRoles.PWoodCollector or CustomRoles.CWoodCollector) return new FireThief();
+
+        if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior) return new Usurper();
 
         var roleClass = RoleClass.FirstOrDefault(x => x.Key == role).Value;
 
         if (!role.IsVanilla() && !role.IsAdditionRole()
             && role is not CustomRoles.Apocalypse and not CustomRoles.NotAssigned and not CustomRoles.SpeedBooster and not CustomRoles.Killer and not
-            CustomRoles.GM and not CustomRoles.RDeputy)
+            CustomRoles.GM)
         {
             if (RoleClass.Count(x => x.Value.Role == role) > 1)
                 Logger.Error($"RoleClass for {role} is not unique.", "GetStaticRoleClass");
@@ -195,7 +197,7 @@ public static class CustomRoleManager
 
         if (GameModeBase.GetGameMode() != CustomGameMode.Standard)
         {
-            AURoleOptions.SpiritGuideCooldownSeconds = 150f;
+            AURoleOptions.GuardianAngelCooldown = 150f;
         }
     }
 

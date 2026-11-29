@@ -18,10 +18,11 @@ public abstract class GameModeBase
     public virtual int TotalTime => 0;
     public float CurrentTime = -1;
     public Coroutine BeepCoroutine;
+    public bool TimeEnded => CurrentTime != -1 && CurrentTime <= 0;
 
     public static CustomGameMode GetGameMode()
     {
-        return Options.CurrentGameMode;
+        return CustomGameModeManager.CurrentGameMode;
     }
 
     /// <summary>
