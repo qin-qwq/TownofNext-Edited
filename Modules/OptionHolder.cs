@@ -982,6 +982,15 @@ public static class Options
         }
 
         /*
+         * SUPPORT ROLES
+         */
+        TextOptionItem.Create(10000042, "RoleType.CrewSupport", TabGroup.CrewmateRoles)
+            .SetGameMode(CustomGameMode.CopsAndRobbers)
+            .SetColor(new Color32(0, 123, 255, byte.MaxValue));
+
+        new CGrenadier().SetupCustomOption();
+
+        /*
          * BASIC ROLES
          */
         TextOptionItem.Create(10000007, "RoleType.CrewBasic", TabGroup.CrewmateRoles)
@@ -2103,6 +2112,7 @@ public static class Options
             .HideInBonfireNight()
             .HideInCAR()
             .HideInKingOfTheHill()
+            .HideInCaptureTheFlag()
             .SetColor(new Color32(193, 255, 209, byte.MaxValue));
         // 梯子摔死
         LadderDeath = BooleanOptionItem.Create(60760, "LadderDeath", false, TabGroup.ModSettings, false)
@@ -2112,7 +2122,8 @@ public static class Options
             .HideInTagMode()
             .HideInBonfireNight()
             .HideInCAR()
-            .HideInKingOfTheHill();
+            .HideInKingOfTheHill()
+            .HideInCaptureTheFlag();
         LadderDeathChance = StringOptionItem.Create(60761, "LadderDeathChance", EnumHelper.GetAllNames<SpawnChance>()[1..], 0, TabGroup.ModSettings, false)
             .SetParent(LadderDeath);
 

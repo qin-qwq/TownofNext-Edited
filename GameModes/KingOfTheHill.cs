@@ -116,57 +116,54 @@ internal class KingOfTheHill : GameModeBase
 
     public override void Add()
     {
-        _ = new LateTask(() =>
+        foreach (var pc in Main.EnumerateAlivePlayerControls())
         {
-            if (!GameStates.IsInGame || GameStates.IsEnded) return;
+            if (pc.Is(CustomRoles.GM)) continue;
 
-            foreach (var pc in Main.EnumerateAlivePlayerControls())
+            if (pc.Is(CustomRoles.YellowWarrior))
             {
-                if (pc.Is(CustomRoles.YellowWarrior))
+                if (GetActiveMapName() is not MapNames.Airship)
                 {
-                    if (GetActiveMapName() is not MapNames.Airship)
+                    if (Main.LIMap)
                     {
-                        if (Main.LIMap)
-                        {
-                            pc.RpcRandomVentTeleport();
-                        }
-                        else
-                        {
-                            pc.RpcTeleport(YellowTeamState.Position);
-                        }
+                        pc.RpcRandomVentTeleport(true);
+                    }
+                    else
+                    {
+                        pc.RpcTeleport(YellowTeamState.Position);
                     }
                 }
-                else if (pc.Is(CustomRoles.GreenWarrior))
-                {
-                    if (GetActiveMapName() is not MapNames.Airship)
-                    {
-                        if (Main.LIMap)
-                        {
-                            pc.RpcRandomVentTeleport();
-                        }
-                        else
-                        {
-                            pc.RpcTeleport(GreenTeamState.Position);
-                        }
-                    }
-                }
-                else
-                {
-                    if (GetActiveMapName() is not MapNames.Airship)
-                    {
-                        if (Main.LIMap)
-                        {
-                            pc.RpcRandomVentTeleport();
-                        }
-                        else
-                        {
-                            pc.RpcTeleport(UsurperState);
-                        }
-                    }
-                }
-                pc.SetKillCooldown(KillCooldown.GetFloat());
             }
-        }, 3f, "KingOfTheHill Add");
+            else if (pc.Is(CustomRoles.GreenWarrior))
+            {
+                if (GetActiveMapName() is not MapNames.Airship)
+                {
+                    if (Main.LIMap)
+                    {
+                        pc.RpcRandomVentTeleport(true);
+                    }
+                    else
+                    {
+                        pc.RpcTeleport(GreenTeamState.Position);
+                    }
+                }
+            }
+            else
+            {
+                if (GetActiveMapName() is not MapNames.Airship)
+                {
+                    if (Main.LIMap)
+                    {
+                        pc.RpcRandomVentTeleport(true);
+                    }
+                    else
+                    {
+                        pc.RpcTeleport(UsurperState);
+                    }
+                }
+            }
+            pc.SetKillCooldown(KillCooldown.GetFloat());
+        }
     }
 
     public override void SelectRoles()
@@ -406,7 +403,7 @@ public class Usurper : RoleBase
                     case CustomRoles.YellowWarrior:
                         if (Main.LIMap)
                         {
-                            player.RpcRandomVentTeleport();
+                            player.RpcRandomVentTeleport(true);
                         }
                         else
                         {
@@ -416,7 +413,7 @@ public class Usurper : RoleBase
                     case CustomRoles.GreenWarrior:
                         if (Main.LIMap)
                         {
-                            player.RpcRandomVentTeleport();
+                            player.RpcRandomVentTeleport(true);
                         }
                         else
                         {
@@ -426,7 +423,7 @@ public class Usurper : RoleBase
                     case CustomRoles.Usurper:
                         if (Main.LIMap)
                         {
-                            player.RpcRandomVentTeleport();
+                            player.RpcRandomVentTeleport(true);
                         }
                         else
                         {
@@ -492,7 +489,7 @@ public class Usurper : RoleBase
             sb.AppendLine();
             sb.Append(string.Format(GetString("KingOfTheHill.Points"), ColorString(GetRoleColor(CustomRoles.YellowWarrior), $"{KingOfTheHill.YellowTeamState.Points}"), ColorString(GetRoleColor(CustomRoles.GreenWarrior), $"{KingOfTheHill.GreenTeamState.Points}")));
             sb.AppendLine();
-            sb.Append($"{GetString("GameTime")}: {(int)CustomGameMode.KingOfTheHill.GetGameModeClass().CurrentTime}s");
+            sb.Append($"{GetString("GameTime")}: {Mathf.CeilToInt(CustomGameMode.KingOfTheHill.GetGameModeClass().CurrentTime)}s");
         }
         sb.Append("</color>");
         return sb.ToString();

@@ -36,6 +36,7 @@ public abstract class OptionItem
     public CustomGameMode HideOptionInBonfireNight { get; protected set; }
     public CustomGameMode HideOptionInCAR { get; protected set; }
     public CustomGameMode HideOptionInKingOfTheHill { get; protected set; }
+    public CustomGameMode HideOptionInCaptureTheFlag { get; protected set; }
     public bool IsHeader { get; protected set; }
     public bool IsHidden { get; protected set; }
     public bool IsText { get; protected set; }
@@ -90,6 +91,7 @@ public abstract class OptionItem
         HideOptionInBonfireNight = CustomGameMode.All;
         HideOptionInCAR = CustomGameMode.All;
         HideOptionInKingOfTheHill = CustomGameMode.All;
+        HideOptionInCaptureTheFlag = CustomGameMode.All;
         IsHeader = false;
         IsHidden = false;
         IsText = false;
@@ -149,6 +151,7 @@ public abstract class OptionItem
     public OptionItem HideInBonfireNight(CustomGameMode value = CustomGameMode.BonfireNight) => Do(i => i.HideOptionInBonfireNight = value);
     public OptionItem HideInCAR(CustomGameMode value = CustomGameMode.CopsAndRobbers) => Do(i => i.HideOptionInCAR = value);
     public OptionItem HideInKingOfTheHill(CustomGameMode value = CustomGameMode.KingOfTheHill) => Do(i => i.HideOptionInKingOfTheHill = value);
+    public OptionItem HideInCaptureTheFlag(CustomGameMode value = CustomGameMode.CaptureTheFlag) => Do(i => i.HideOptionInCaptureTheFlag = value);
 
     public OptionItem SetParent(OptionItem parent, bool OverrideRoleName = true) => Do(i =>
     {
@@ -212,6 +215,7 @@ public abstract class OptionItem
             || (HideOptionInBonfireNight != CustomGameMode.All && HideOptionInBonfireNight == mode)
             || (HideOptionInCAR != CustomGameMode.All && HideOptionInCAR == mode)
             || (HideOptionInKingOfTheHill != CustomGameMode.All && HideOptionInKingOfTheHill == mode)
+            || (HideOptionInCaptureTheFlag != CustomGameMode.All && HideOptionInCaptureTheFlag == mode)
             || (checkCollapsedSection && Header is { CollapsesSection: true })
             || (GameMode != CustomGameMode.All && GameMode != mode /*&& !(mode == CustomGameMode.RoundUp && GameMode == CustomGameMode.Standard)*/);
     }

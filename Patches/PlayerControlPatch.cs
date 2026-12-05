@@ -561,32 +561,13 @@ class RpcMurderPlayerPatch
         }
 
         MurderResultFlags murderResultFlags = didSucceed ? MurderResultFlags.Succeeded : MurderResultFlags.FailedError | MurderResultFlags.DecisionByHost;
-        var invisible = Main.Invisible.Contains(__instance.PlayerId) && didSucceed && __instance != target;
-        var viperA = __instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance.IsAlive();
-        var viperB = __instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance != target;
-        var killer = __instance;
+        var isViperKill = __instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance.IsAlive();
         if (AmongUsClient.Instance.AmClient)
         {
-            if (invisible)
-            {
-                killer.RpcTeleport(target.GetCustomPosition());
-                killer.SetKillCooldown();
-                killer = target;
-            }
-            if (viperA)
-            {
-                if (invisible) target.SetRole(RoleTypes.Viper, true);
-                else __instance.SetRole(RoleTypes.Viper, true);
-            }
-            killer.MurderPlayer(target, murderResultFlags);
-            if (invisible)
-            {
-                target.SetRealKiller(__instance);
-            }
-            if (viperB)
-            {
-                __instance.SetRole(RoleTypes.Crewmate, true);
-            }
+            if (isViperKill)
+                __instance.SetRole(RoleTypes.Viper, true);
+
+            __instance.MurderPlayer(target, murderResultFlags);
         }
 
         var sender = CustomRpcSender.Create("RpcMurderPlayer", SendOption.Reliable);
@@ -612,36 +593,26 @@ class RpcMurderPlayerPatch
                 .EndRpc();
         }
 
-        if (invisible)
+        if (isViperKill)
         {
-            killer.RpcTeleport(target.GetCustomPosition());
-            killer.SetKillCooldown();
-            killer = target;
+            sender.StartRpc(__instance.NetId, RpcCalls.SetRole)
+                .Write((ushort)RoleTypes.Viper)
+                .Write(true)
+                .EndRpc();
         }
 
-        if (viperA)
-        {
-            if (invisible) sender.RpcSetRole(target, RoleTypes.Viper);
-            else sender.RpcSetRole(__instance, RoleTypes.Viper);
-        }
-
-        sender.StartRpc(killer.NetId, RpcCalls.MurderPlayer)
+        sender.StartRpc(__instance.NetId, RpcCalls.MurderPlayer)
             .WriteNetObject(target)
             .Write((int)murderResultFlags)
             .EndRpc();
 
-        if (invisible)
-        {
-            target.SetRealKiller(__instance);
-        }
-
-        if (viperB)
+        if (__instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance != target)
         {
             foreach (var pc in Main.EnumeratePlayerControls())
             {
                 if (pc.GetCustomRole().IsImpostor() || pc == __instance) continue;
 
-                sender.RpcSetRole(__instance, RoleTypes.Crewmate, pc.GetClientId());
+                __instance.RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId());
             }
         }
 

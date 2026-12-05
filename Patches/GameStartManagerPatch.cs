@@ -26,22 +26,26 @@ public class GameStartManagerPatch
     private static TextMeshPro warningText;
     private static TextMeshPro timerText;
     private static PassiveButton cancelButton;
+
+    public static void ApplyLobbyCode(GameStartManager __instance)
+    {
+        string str = GameCode.IntToGameName(AmongUsClient.Instance.GameId) ?? string.Empty;
+        string hidden = Utils.TryParseHtmlString(Main.HideColor.Value, out _)
+            ? $"<color={Main.HideColor.Value}>{Main.HideName.Value}</color>"
+            : $"<color={Main.ModColor}>{Main.HideName.Value}</color>";
+        __instance.GameRoomNameCode.text = !DataManager.Settings.Gameplay.StreamerMode || !(str != string.Empty) ? str : hidden;
+    }
+
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
     public class GameStartManagerStartPatch
     {
-        public static TextMeshPro HideName;
         public static void Postfix(GameStartManager __instance)
         {
             GameStartManagerUpdatePatch.AlredyBegin = false;
-            __instance.GameRoomNameCode.text = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
             // Reset lobby countdown timer
             timer = 600f;
             joinedTime = Utils.GetTimeStamp();
-
-            HideName = Object.Instantiate(__instance.GameRoomNameCode, __instance.GameRoomNameCode.transform);
-            HideName.text = Utils.TryParseHtmlString(Main.HideColor.Value, out _)
-                    ? $"<color={Main.HideColor.Value}>TONE</color>"
-                    : $"<color={Main.ModColor}>TONE</color>";
+            ApplyLobbyCode(__instance);
 
             warningText = Object.Instantiate(__instance.GameStartText, __instance.transform.parent);
             warningText.name = "WarningText";
@@ -140,17 +144,6 @@ public class GameStartManagerPatch
             minPlayer = Options.PlayerAutoStart.GetInt();
             minWait = 600f - minWait * 60f;
             maxWait *= 60f;
-            // Lobby code
-            if (DataManager.Settings.Gameplay.StreamerMode)
-            {
-                __instance.GameRoomNameCode.color = new(255, 255, 255, 0);
-                GameStartManagerStartPatch.HideName.enabled = true;
-            }
-            else
-            {
-                __instance.GameRoomNameCode.color = new(255, 255, 255, 255);
-                GameStartManagerStartPatch.HideName.enabled = false;
-            }
 
             update = GameData.Instance?.PlayerCount != __instance.LastPlayerCount;
             if (!AmongUsClient.Instance.AmHost || !GameData.Instance || AmongUsClient.Instance.NetworkMode == NetworkModes.LocalGame) return; // Not host or no instance or LocalGame
@@ -191,6 +184,7 @@ public class GameStartManagerPatch
         public static void Postfix(GameStartManager __instance)
         {
             if (!AmongUsClient.Instance) return;
+            ApplyLobbyCode(__instance);
 
             string warningMessage = "";
             if (AmongUsClient.Instance.AmHost)

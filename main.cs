@@ -54,12 +54,12 @@ public class Main : BasePlugin
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
     public const string PluginGuid = "com.qin-qwq.townofnextedited";
-    public const string PluginVersion = "26.11.28";
+    public const string PluginVersion = "26.12.05";
     public const string PluginDisplayVersion = "2.2.1";
     public const int ExtraPluginVersion = 0; // Add Beta version number × 100
     public static readonly List<(int year, int month, int day, int revision)> SupportedVersionAU =
         [
-            (2026, 9, 29, 0) // 2026.9.29 & 19
+            (2026, 9, 29, 0) // 2026.9.29 & 19 && 2026.12.2 & 19.1
         ];
 
     // Change this to change alpha/beta/full release
@@ -178,6 +178,7 @@ public class Main : BasePlugin
         [CustomGameMode.BonfireNight] = new Color32(255, 140, 0, byte.MaxValue),
         [CustomGameMode.CopsAndRobbers] = new Color32(135, 206, 250, byte.MaxValue),
         [CustomGameMode.KingOfTheHill] = new Color32(222, 252, 177, byte.MaxValue),
+        [CustomGameMode.CaptureTheFlag] = new Color32(255, 3, 169, byte.MaxValue),
         [CustomGameMode.HidenSeekTONE] = new Color32(255, 25, 25, byte.MaxValue),
     };
 
@@ -1121,6 +1122,7 @@ public enum CustomRoles
 
     // C&R
     Cop,
+    CGrenadier,
     Robber,
     Disguiser,
 
@@ -1128,6 +1130,11 @@ public enum CustomRoles
     YellowWarrior,
     GreenWarrior,
     Usurper,
+
+    // Capture The Flag
+    RFlagCapturer,
+    BFlagCapturer,
+    FlagThief,
 
     // Sub-role after 500
     NotAssigned = 500,
@@ -1303,6 +1310,8 @@ public enum CustomWinner
     Robber = CustomRoles.Robber,
     YellowTeam = CustomRoles.YellowWarrior,
     GreenTeam = CustomRoles.GreenWarrior,
+    RedTeam = CustomRoles.RFlagCapturer,
+    BlueTeam = CustomRoles.BFlagCapturer,
 }
 [Obfuscation(Exclude = true)]
 public enum AdditionalWinners

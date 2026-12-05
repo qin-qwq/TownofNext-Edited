@@ -963,11 +963,15 @@ static class ExtendedPlayerControl
     }
     public static void RpcRandomVentTeleport(this PlayerControl player)
     {
+        RpcRandomVentTeleport(player, revive: false);
+    }
+    public static void RpcRandomVentTeleport(this PlayerControl player, bool revive = false)
+    {
         var vents = ShipStatus.Instance.AllVents;
         var vent = vents.RandomElement();
 
         Logger.Info($" {vent.transform.position}", "RpcVentTeleportPosition");
-        player.RpcTeleport(new Vector2(vent.transform.position.x, vent.transform.position.y + 0.3636f));
+        player.RpcTeleport(new Vector2(vent.transform.position.x, vent.transform.position.y + 0.3636f), revive: revive);
     }
 
     public static ClientData GetClient(this PlayerControl player)
@@ -1601,6 +1605,10 @@ static class ExtendedPlayerControl
         if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior)
         {
             role = CustomRoles.Usurper;
+        }
+        if (role is CustomRoles.RFlagCapturer or CustomRoles.BFlagCapturer)
+        {
+            role = CustomRoles.FlagThief;
         }
         if (role is CustomRoles.Crewmate or CustomRoles.Impostor)
             InfoLong = false;

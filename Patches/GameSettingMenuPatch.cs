@@ -37,6 +37,7 @@ public class GameSettingMenuPatch
             CustomGameMode.BonfireNight => TabGroupValues.Skip(2).ToArray(),
             CustomGameMode.CopsAndRobbers => TabGroupValues.Skip(4).ToArray(),
             CustomGameMode.KingOfTheHill => TabGroupValues.Skip(2).ToArray(),
+            CustomGameMode.CaptureTheFlag => TabGroupValues.Skip(2).ToArray(),
             _ => []
         };
 

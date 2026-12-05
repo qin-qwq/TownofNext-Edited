@@ -695,6 +695,23 @@ namespace TONE.Modules
             // this.OwnerId = OwnerId;
         }
     }
+    internal sealed class TeamFlag : CustomNetObject
+    {
+        internal TeamFlag(Vector2 position, int team)
+        {
+            if (!AmongUsClient.Instance.AmHost) return;
+            switch (team)
+            {
+                case 1:
+                    CreateNetObject("<line-height=97%><cspace=0.16em><mark=#000000>W</mark><mark=#ff0000>WWW</mark><#0000>WW</color>\n<mark=#000000>W</mark><mark=#ff0000>WWWWW</mark>\n<mark=#000000>W</mark><#0000>WW</color><mark=#ff0000>WWW</mark>\n<mark=#000000>W</mark><#0000>WWWWW</color>\n<mark=#000000>W</mark><#0000>WWWWW</color>\n<mark=#000000>W</mark><#0000>WWWWW", position);
+                    break;
+                case 2:
+                    CreateNetObject("<line-height=97%><cspace=0.16em><mark=#000000>W</mark><mark=#0000ff>WWW</mark><#0000>WW</color>\n<mark=#000000>W</mark><mark=#0000ff>WWWWW</mark>\n<mark=#000000>W</mark><#0000>WW</color><mark=#0000ff>WWW</mark>\n<mark=#000000>W</mark><#0000>WWWWW</color>\n<mark=#000000>W</mark><#0000>WWWWW</color>\n<mark=#000000>W</mark><#0000>WWWWW", position);
+                    break;
+            }
+            // this.OwnerId = OwnerId;
+        }
+    }
     internal sealed class ShapeshiftMenuElement : CustomNetObject
     {
         public ShapeshiftMenuElement(PlayerControl guesser)

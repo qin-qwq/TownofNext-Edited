@@ -81,6 +81,7 @@ public static class AbilityTimeManager
             CustomRoles.Dreamer => (int)Dreamer.FantasyCooldown.GetFloat(),
             CustomRoles.NiceHacker => (int)NiceHacker.HackerCooldown.GetFloat(),
             CustomRoles.Fury => (int)Fury.AngryCooldown.GetFloat(),
+            CustomRoles.CGrenadier => (int)CGrenadier.AbilityCooldown.GetFloat(),
             CustomRoles.Robber => CopsAndRobbers.RobberJailbreakCooldown.GetInt(),
             CustomRoles.Disguiser => (int)Disguiser.AbilityCooldown.GetFloat(),
             _ => -10
@@ -103,6 +104,7 @@ public static class AbilityTimeManager
             CustomRoles.Dreamer => (int)Dreamer.FantasyDuration.GetFloat(),
             CustomRoles.NiceHacker => (int)NiceHacker.HackerDuration.GetFloat(),
             CustomRoles.Fury => (int)Fury.AngryDuration.GetFloat(),
+            CustomRoles.CGrenadier => (int)CGrenadier.AbilityDuration.GetFloat(),
             CustomRoles.Disguiser => (int)Disguiser.AbilityDuration.GetFloat(),
             _ => -20
         };

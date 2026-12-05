@@ -24,6 +24,8 @@ public static class CustomRoleManager
 
         if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior) return new Usurper();
 
+        if (role is CustomRoles.RFlagCapturer or CustomRoles.BFlagCapturer) return new FlagThief();
+
         var roleClass = RoleClass.FirstOrDefault(x => x.Key == role).Value;
 
         if (!role.IsVanilla() && !role.IsAdditionRole()

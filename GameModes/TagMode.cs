@@ -199,15 +199,7 @@ internal class TagMode : GameModeBase
 
         if (targetId != 255)
         {
-            var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-            var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-            var target = targetId.GetPlayer();
-
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("TagMode.BecomeZombie");
-            newPopUp.Show(target, 0);
+            CreateNewPopup(targetId, GetString("TagMode.BecomeZombie"));
         }
     }
 
@@ -337,13 +329,7 @@ public class TZombie : RoleBase
         target.Notify(ColorString(GetRoleColor(CustomRoles.TZombie), GetString("YouBecomeZombie")));
         target.MarkDirtySettings();
 
-        var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-        var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("TagMode.BecomeZombie");
-        newPopUp.Show(target, 0);
+        CreateNewPopup(target, GetString("TagMode.BecomeZombie"));
 
         TagMode.SendTaskRPC(target.PlayerId);
 

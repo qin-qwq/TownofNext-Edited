@@ -269,10 +269,14 @@
   "FireThief": "#a9a9a9",
   "RDeputy": "#f8d86e",
   "Cop": "#007bff",
+  "CGrenadier": "#0f8abe",
   "Robber": "#ff8c00",
   "Disguiser": "#deb887",
   "Notary": "#e5ff35",
   "YellowWarrior": "#ffff00",
   "GreenWarrior": "#00ff00",
-  "Usurper": "#a9a9a9"
+  "Usurper": "#a9a9a9",
+  "RFlagCapturer": "#ff0000",
+  "BFlagCapturer": "#0000ff",
+  "FlagThief": "#a9a9a9"
 }

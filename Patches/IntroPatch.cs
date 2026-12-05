@@ -738,7 +738,11 @@ class BeginCrewmatePatch
                 break;
             case CustomGameMode.KingOfTheHill:
                 if (OperatingSystem.IsWindows()) SoundManager.Instance.PlaySound(AssetLoader.LoadClip("Bama Country"), true, 25f);
-                PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.SpiritGuide);
+                PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Judge);
+                break;
+            case CustomGameMode.CaptureTheFlag:
+                if (OperatingSystem.IsWindows()) SoundManager.Instance.PlaySound(AssetLoader.LoadClip("Beachfront Celebration"), true, 25f);
+                PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Noisemaker);
                 break;
         }
 

@@ -5,6 +5,7 @@ using System.Text;
 using TMPro;
 using TONE.Modules;
 using TONE.Modules.Rpc;
+using TONE.Roles.AddOns.Common;
 using TONE.Roles.Core;
 using TONE.Roles.Core.AssignManager;
 using UnityEngine;
@@ -47,7 +48,7 @@ internal class CopsAndRobbers : GameModeBase
     public static long StartedAt = 0;
     public static int NumJewels;
     public static int RefreshTime;
-    public static readonly HashSet<byte> CaptureList = [];
+    public static readonly List<byte> CaptureList = [];
     public static readonly List<byte> JewelList = [];
     public static readonly List<JewelState> Jewel = [];
     public static readonly List<Vector2> AllLocation = [];
@@ -192,17 +193,19 @@ internal class CopsAndRobbers : GameModeBase
 
             foreach (var pc in Main.EnumerateAlivePlayerControls())
             {
-                if (pc.Is(CustomRoles.Cop))
+                if (pc.Is(CustomRoles.GM)) continue;
+
+                if (pc.GetRoleClass() is Cop)
                 {
                     pc.RpcSetColorV2(1);
                     if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(Prison.Position);
                 }
-                else if (pc.Is(CustomRoles.Robber) || pc.Is(CustomRoles.Disguiser))
+                else if (pc.GetRoleClass() is Robber)
                 {
                     pc.RpcSetColorV2(6);
                     if (GetActiveMapName() is not MapNames.Airship) pc.RpcTeleport(Bag.Position);
                 }
-                if (pc.Is(CustomRoles.Cop))
+                if (pc.GetRoleClass() is Cop)
                     pc.SetKillCooldown(CaptureCooldown.GetFloat());
                 else if (pc.GetRoleClass() is Robber)
                     pc.SetKillCooldown(RobberKillCooldown.GetFloat());
@@ -239,11 +242,17 @@ internal class CopsAndRobbers : GameModeBase
         }
         var cops = NumCops.GetInt();
         var disguiser = random.Next(1, 101) <= CustomRoles.Disguiser.GetMode() ? CustomRoles.Disguiser.GetCount() : 0;
+        var cGrenadier = random.Next(1, 101) <= CustomRoles.CGrenadier.GetMode() ? CustomRoles.CGrenadier.GetCount() : 0;
         foreach (var pc in AllPlayers)
         {
             if (cops > 0)
             {
                 RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.Cop;
+                if (cGrenadier > 0)
+                {
+                    RoleAssign.RoleResult[pc.PlayerId] = CustomRoles.CGrenadier;
+                    cGrenadier--;
+                }
                 cops--;
                 continue;
             }
@@ -295,7 +304,7 @@ internal class CopsAndRobbers : GameModeBase
 
     public override void AppendKcount(StringBuilder builder)
     {
-        int CopCount = Main.AllPlayerControls.Count(x => x.Is(CustomRoles.Cop));
+        int CopCount = Main.AllPlayerControls.Count(x => x.Is(CustomRoles.Cop) || x.Is(CustomRoles.CGrenadier));
         int RobberCount = Main.AllPlayerControls.Count(x => x.Is(CustomRoles.Robber) || x.Is(CustomRoles.Disguiser));
 
         builder.Append(string.Format(GetString("Remaining.C&R.Cop"), CopCount));
@@ -335,11 +344,6 @@ internal class CopsAndRobbers : GameModeBase
 
         if (!AmongUsClient.Instance.AmHost) return;
 
-        if ((StartedAt + GameTime.GetInt() - TimeStamp) <= 60)
-        {
-            NotifyRoles();
-        }
-
         if (LastSpawnTime == 0) return;
         if (Jewel.Count >= MaxJewels) return;
 
@@ -371,13 +375,13 @@ class CopsAndRobbersGameEndPredicate : GameEndPredicate
             GameModeBase.GetGameMode().GetGameModeClass().TimeEnded)
         {
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Cop);
-            Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.Cop)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
+            Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.Cop) || x.Is(CustomRoles.CGrenadier)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
             Main.DoBlockNameChange = true;
             return true;
         }
 
         if (CopsAndRobbers.NumJewels >= CopsAndRobbers.RobberJewels.GetInt() ||
-            !Main.AllPlayerControls.Any(x => x.Is(CustomRoles.Cop)))
+            !Main.AllPlayerControls.Any(x => x.Is(CustomRoles.Cop) || x.Is(CustomRoles.CGrenadier)))
         {
             reason = GameOverReason.CrewmatesByTask;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Robber);
@@ -419,7 +423,7 @@ public class Cop : RoleBase
 
     public override bool HasTasks(NetworkedPlayerInfo player, CustomRoles role, bool ForRecompute) => false;
 
-    public override bool CanUseKillButton(PlayerControl pc) => CopsAndRobbers.CopCanKillRobber.GetBool();
+    public override bool CanUseKillButton(PlayerControl pc) => true;
 
     public override bool CanUseImpostorVentButton(PlayerControl pc) => false;
 
@@ -435,12 +439,11 @@ public class Cop : RoleBase
         if (!CopsAndRobbers.CopCanKillRobber.GetBool()) return;
         CaptureMode = !CaptureMode;
         if (player.IsNonHostModdedClient()) SendRPC(player, 0);
-        NotifyRoles(SpecifyTarget: player);
     }
 
     public override bool OnCheckMurderAsKiller(PlayerControl killer, PlayerControl target)
     {
-        if (CopsAndRobbers.CaptureList.Contains(target.PlayerId) || target.Is(CustomRoles.Cop) || CaptureState.Item1) return false;
+        if (CopsAndRobbers.CaptureList.Contains(target.PlayerId) || target.Is(CustomRoles.Cop) || target.Is(CustomRoles.CGrenadier) || CaptureState.Item1) return false;
 
         if (target.GetRoleClass() is Robber r)
         {
@@ -452,7 +455,6 @@ public class Cop : RoleBase
             killer.SetKillCooldown(CopsAndRobbers.CaptureDuration.GetInt());
             CaptureState = (true, GetTimeStamp(), target);
             SendRPC(target, 3);
-            NotifyRoles(SpecifySeer: killer, SpecifyTarget: target, ForceLoop: true);
             return false;
         }
 
@@ -460,8 +462,6 @@ public class Cop : RoleBase
         {
             SendRPC(target, 2);
         }
-
-        NotifyRoles(SpecifyTarget: target);
 
         return true;
     }
@@ -476,6 +476,8 @@ public class Cop : RoleBase
                 player.RpcTeleport(CopsAndRobbers.Prison.Position, revive: true);
             }
         }
+        else if (!player.IsModded())
+            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
 
         if (CaptureState.Item1 && player.IsAlive())
         {
@@ -484,7 +486,6 @@ public class Cop : RoleBase
             {
                 CaptureState = (false, 0, null);
                 SendRPC(null, 3);
-                NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
             }
             else
             {
@@ -498,14 +499,12 @@ public class Cop : RoleBase
                         CapturePlayer(player, target);
                         CaptureState = (false, 0, null);
                         SendRPC(null, 3);
-                        NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
                     }
                 }
                 else
                 {
                     CaptureState = (false, 0, null);
                     SendRPC(null, 3);
-                    NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: true);
                     Logger.Info($"Canceled: {player.GetNameWithRole()}", "Cop");
                 }
             }
@@ -521,7 +520,9 @@ public class Cop : RoleBase
 
     public void CapturePlayer(PlayerControl killer, PlayerControl target)
     {
-        if (!CopsAndRobbers.CaptureList.Add(target.PlayerId)) return;
+        if (CopsAndRobbers.CaptureList.Contains(target.PlayerId)) return;
+
+        CopsAndRobbers.CaptureList.Add(target.PlayerId);
 
         if (CopsAndRobbers.JewelList.Contains(target.PlayerId))
         {
@@ -542,19 +543,11 @@ public class Cop : RoleBase
         killer.ResetKillCooldown();
         killer.Notify(GetString("C&R.CaptureTarget"));
 
-        var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-        var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabCaptureTarget");
-        newPopUp.Show(target, 0);
+        CreateNewPopup(target, GetString("C&R.PrefabCaptureTarget"));
 
         SendRPC(target, 1);
 
         target.SetNewOutfit(CapturedSkin);
-
-        NotifyRoles(SpecifyTarget: target);
     }
 
     public void SendRPC(PlayerControl target, int id = 0)
@@ -578,15 +571,11 @@ public class Cop : RoleBase
 
             case 1:
                 CopsAndRobbers.JewelList.Remove(targetId);
-                if (CopsAndRobbers.CaptureList.Add(targetId))
+                if (!CopsAndRobbers.CaptureList.Contains(targetId))
                 {
-                    var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
+                    CopsAndRobbers.CaptureList.Add(targetId);
 
-                    var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabCaptureTarget");
-                    newPopUp.Show(targetId.GetPlayer(), 0);
+                    CreateNewPopup(targetId, GetString("C&R.PrefabCaptureTarget"));
                 }
                 break;
 
@@ -610,7 +599,7 @@ public class Cop : RoleBase
             sb.AppendLine();
             sb.Append("<size=80%>");
         }
-        sb.Append(CaptureMode ? GetString("C&R.CopCaptureMode") : GetString("C&R.CopKillMode"));
+        if (seer.Is(CustomRoles.Cop)) sb.Append(CaptureMode ? GetString("C&R.CopCaptureMode") : GetString("C&R.CopKillMode"));
         if (!seer.IsModded()) sb.Append("</size>");
         return sb.ToString();
     }
@@ -634,9 +623,95 @@ public class Cop : RoleBase
 
     public override string PlayerKnowTargetColor(PlayerControl seer, PlayerControl target)
     {
+        if (target.Is(CustomRoles.Cop)) return Main.roleColors[CustomRoles.CGrenadier];
+
         if (target.Is(CustomRoles.Cop) || target.GetRoleClass() is Disguiser d && d.AbilityTime.Item1) return Main.roleColors[CustomRoles.Cop];
 
         return Main.roleColors[CustomRoles.Robber];
+    }
+}
+
+public class CGrenadier : Cop
+{
+    public override CustomRoles Role => CustomRoles.CGrenadier;
+    private const int Id = CopsAndRobbers.Id + 60;
+
+    public static OptionItem AbilityCooldown;
+    public static OptionItem AbilityDuration;
+    public static OptionItem AbilityLimit;
+    public static OptionItem AbilityRadius;
+
+    public static readonly Dictionary<byte, long> flashTrigger = [];
+
+    public override void SetupCustomOption()
+    {
+        Options.SetupRoleOptions(Id, TabGroup.CrewmateRoles, Role, CustomGameMode.CopsAndRobbers);
+        AbilityCooldown = FloatOptionItem.Create(Id + 10, GeneralOption.AbilityCooldown, new(0f, 180f, 2.5f), 30f, TabGroup.CrewmateRoles, false)
+            .SetParent(Options.CustomRoleSpawnChances[Role])
+            .SetValueFormat(OptionFormat.Seconds);
+        AbilityDuration = FloatOptionItem.Create(Id + 11, GeneralOption.AbilityDuration, new(0f, 180f, 2.5f), 15f, TabGroup.CrewmateRoles, false)
+            .SetParent(Options.CustomRoleSpawnChances[Role])
+            .SetValueFormat(OptionFormat.Seconds);
+        AbilityLimit = IntegerOptionItem.Create(Id + 12, GeneralOption.SkillLimitTimes, new(0, 15, 1), 3, TabGroup.CrewmateRoles, false)
+            .SetParent(Options.CustomRoleSpawnChances[Role])
+            .SetValueFormat(OptionFormat.Times);
+        AbilityRadius = FloatOptionItem.Create(Id + 13, "AbilityRadius", new(0.5f, 100f, 0.5f), 4f, TabGroup.CrewmateRoles, false)
+            .SetParent(Options.CustomRoleSpawnChances[Role])
+            .SetValueFormat(OptionFormat.Multiplier);
+    }
+
+    public override void Init()
+    {
+        flashTrigger.Clear();
+    }
+
+    public override void Add(byte playerId)
+    {
+        CaptureState = (false, 0, null);
+        CaptureMode = true;
+        ReviveTime = 0;
+        playerId.SetAbilityUseLimit(AbilityLimit.GetInt());
+    }
+
+    public override void UnShapeShiftButton(PlayerControl player)
+    {
+        if (player.HasAbilityCD()) return;
+        if (player.GetAbilityUseLimit() < 1) return;
+
+        player.RpcRemoveAbilityUse();
+
+        foreach (var target in Main.EnumerateAlivePlayerControls())
+        {
+            if (target.PlayerId == player.PlayerId) continue;
+
+            if (target.Is(CustomRoles.Cop) || target.Is(CustomRoles.CGrenadier) || target.inVent) continue;
+
+            var pos = player.transform.position;
+            var dis = GetDistance(pos, target.transform.position);
+            if (dis > AbilityRadius.GetFloat()) continue;
+
+            flashTrigger[target.PlayerId] = GetTimeStamp();
+            target.MarkDirtySettings();
+        }
+    }
+
+    public override void OnFixedUpdate(PlayerControl player, bool lowLoad, long nowTime, int timerLowLoad)
+    {
+        foreach (var target in Main.EnumerateAlivePlayerControls())
+        {
+            if (flashTrigger.ContainsKey(target.PlayerId) && nowTime - flashTrigger[target.PlayerId] > AbilityDuration.GetFloat())
+            {
+                flashTrigger.Remove(target.PlayerId);
+                target.MarkDirtySettings();
+            }
+        }
+        base.OnFixedUpdate(player, lowLoad, nowTime, timerLowLoad);
+    }
+
+    public override void SetAbilityButtonText(HudManager hud, byte playerId)
+    {
+        hud.AbilityButton?.OverrideText(GetString("GrenadierVentButtonText"));
+        hud.KillButton?.OverrideText($"{GetString("CopButtonText")}");
     }
 }
 
@@ -656,7 +731,7 @@ public class Robber : RoleBase
     public override void ApplyGameOptions(IGameOptions opt, byte playerId)
     {
         opt.SetVision(false);
-        opt.SetFloat(FloatOptionNames.ImpostorLightMod, CopsAndRobbers.RobberVision.GetFloat());
+        opt.SetFloat(FloatOptionNames.ImpostorLightMod, CGrenadier.flashTrigger.ContainsKey(playerId) ? 0.05f : CopsAndRobbers.RobberVision.GetFloat());
 
         Main.AllPlayerSpeed[playerId] = CopsAndRobbers.CaptureList.Contains(playerId) ? Main.MinSpeed : Main.RealOptionsData.GetFloat(FloatOptionNames.PlayerSpeedMod);
         AURoleOptions.PlayerSpeedMod = CopsAndRobbers.CaptureList.Contains(playerId) ? Main.MinSpeed : Main.RealOptionsData.GetFloat(FloatOptionNames.PlayerSpeedMod);
@@ -693,6 +768,8 @@ public class Robber : RoleBase
                 player.RpcTeleport(CopsAndRobbers.Bag.Position, revive: true);
             }
         }
+        else if (!player.IsModded())
+            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
     }
 
     public override void UnShapeShiftButton(PlayerControl player)
@@ -708,7 +785,6 @@ public class Robber : RoleBase
             location.Jewel.Despawn();
             player.Notify(GetString("C&R.FindJewel"));
             SendRPC(player, 1);
-            NotifyRoles(SpecifyTarget: player);
             CopsAndRobbers.Jewel.RemoveAt(index);
             return;
         }
@@ -719,22 +795,15 @@ public class Robber : RoleBase
             CopsAndRobbers.NumJewels++;
             player.Notify(GetString("C&R.StealJewel"));
 
-            var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-            var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabStealJewel");
-            newPopUp.Show(player, 0);
+            CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
 
             SendRPC(player, 2);
-            NotifyRoles(SpecifyTarget: player);
             return;
         }
 
         if (player.Is(CustomRoles.Robber) && CopsAndRobbers.CaptureList.Any() && !CopsAndRobbers.CaptureList.Contains(player.PlayerId) && !player.HasAbilityCD() && GetDistance(player.GetCustomPosition(), CopsAndRobbers.Prison.Position) <= 1f)
         {
-            var targetId = CopsAndRobbers.CaptureList.RandomElement();
+            var targetId = CopsAndRobbers.CaptureList[0];
             var target = targetId.GetPlayer();
             CopsAndRobbers.CaptureList.Remove(targetId);
             player.RpcAddAbilityCD();
@@ -745,13 +814,7 @@ public class Robber : RoleBase
             target.SetNewOutfit(Camouflage.PlayerSkins[targetId]);
             target.RpcTeleport(CopsAndRobbers.Bag.Position);
 
-            var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-            var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabJailbreak");
-            newPopUp.Show(target, 0);
+            CreateNewPopup(target, GetString("C&R.PrefabJailbreak"));
 
             SendRPC(player, 3, targetId);
         }
@@ -793,9 +856,6 @@ public class Robber : RoleBase
         var player = playerId.GetPlayer();
         var target = targetId.GetPlayer();
 
-        var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-        var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
         switch (id)
         {
             case 1:
@@ -804,17 +864,13 @@ public class Robber : RoleBase
             case 2:
                 CopsAndRobbers.JewelList.Remove(player.PlayerId);
                 CopsAndRobbers.NumJewels++;
-                newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-                newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabStealJewel");
-                newPopUp.Show(player, 0);
+                CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
                 break;
             case 3:
                 CopsAndRobbers.CaptureList.Remove(targetId);
                 if (targetId != 255)
                 {
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabJailbreak");
-                    newPopUp.Show(target, 0);
+                    CreateNewPopup(target, GetString("C&R.PrefabJailbreak"));
                 }
                 break;
         }
@@ -907,7 +963,6 @@ public class Disguiser : Robber
             location.Jewel.Despawn();
             player.Notify(GetString("C&R.FindJewel"));
             SendRPC(player, 1);
-            NotifyRoles(SpecifyTarget: player);
             CopsAndRobbers.Jewel.RemoveAt(index);
             return;
         }
@@ -918,16 +973,9 @@ public class Disguiser : Robber
             CopsAndRobbers.NumJewels++;
             player.Notify(GetString("C&R.StealJewel"));
 
-            var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-
-            var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-            newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabStealJewel");
-            newPopUp.Show(player, 0);
+            CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
 
             SendRPC(player, 2);
-            NotifyRoles(SpecifyTarget: player);
             return;
         }
 
@@ -936,7 +984,6 @@ public class Disguiser : Robber
             player.RpcSetColorV2(1);
             AbilityTime = (true, AbilityDuration.GetFloat());
             SendRPC(player, 4);
-            NotifyRoles(SpecifyTarget: player);
             player.RpcRemoveAbilityUse();
             player.RpcAddAbilityCD();
         }
@@ -955,7 +1002,6 @@ public class Disguiser : Robber
                 }
                 AbilityTime = (false, 0f);
                 SendRPC(player, 4);
-                NotifyRoles(SpecifyTarget: player);
             }
         }
         base.OnFixedUpdate(player, lowLoad, nowTime, timerLowLoad);
@@ -981,9 +1027,6 @@ public class Disguiser : Robber
         var player = playerId.GetPlayer();
         var target = targetId.GetPlayer();
 
-        var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
-        var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
-
         switch (id)
         {
             case 1:
@@ -992,17 +1035,13 @@ public class Disguiser : Robber
             case 2:
                 CopsAndRobbers.JewelList.Remove(player.PlayerId);
                 CopsAndRobbers.NumJewels++;
-                newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-                newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabStealJewel");
-                newPopUp.Show(player, 0);
+                CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
                 break;
             case 3:
                 CopsAndRobbers.CaptureList.Remove(targetId);
                 if (targetId != 255)
                 {
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
-                    newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = GetString("C&R.PrefabJailbreak");
-                    newPopUp.Show(target, 0);
+                    CreateNewPopup(target, GetString("C&R.PrefabJailbreak"));
                 }
                 break;
             case 4:

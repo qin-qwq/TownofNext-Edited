@@ -1,6 +1,7 @@
 using AmongUs.GameOptions;
 using AmongUs.InnerNet.GameDataMessages;
 using Hazel;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 using TONE.Modules;
 using TONE.Modules.Rpc;
@@ -238,6 +239,8 @@ internal class BonfireNight : GameModeBase
 
             foreach (var pc in Main.EnumerateAlivePlayerControls())
             {
+                if (pc.Is(CustomRoles.GM)) continue;
+
                 if (pc.Is(CustomRoles.PWoodCollector))
                 {
                     pc.RpcSetColorV2(8);
@@ -422,15 +425,6 @@ internal class BonfireNight : GameModeBase
         if (LastStateUpdateTime == nowTime) return;
         LastStateUpdateTime = nowTime;
 
-        if ((StartedAt + GameTime.GetInt() - nowTime) <= 60)
-        {
-            foreach (var player in Main.EnumeratePlayerControls())
-            {
-                if (!player.IsModded())
-                    NotifyRoles(SpecifySeer: player, SpecifyTarget: player);
-            }
-        }
-
         var maxWood = CachedMaxWoodRefresh;
         var growTime = CachedWoodGrowthTime;
 
@@ -455,7 +449,7 @@ internal class BonfireNight : GameModeBase
         tree.Wood++;
         tree.Grow = nowTime;
         if (tree.Wood == 1)
-            tree.Tree = new Tree(tree.Position);
+            tree.Tree.TP(tree.Position);
         return tree;
     }
 
@@ -468,7 +462,7 @@ internal class BonfireNight : GameModeBase
         tree.Wood++;
         tree.Grow = nowTime;
         if (tree.Wood == 1)
-            tree.SakuraTree = new SakuraTree(tree.Position);
+            tree.SakuraTree.TP(tree.Position);
         return tree;
     }
 }
@@ -640,6 +634,8 @@ public class FireThief : RoleBase
             }
             else return;
         }
+        else if (!player.IsModded())
+            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
 
         if (!WoodNum.TryGetValue(player.PlayerId, out var wood) || wood <= 0) return;
 
@@ -663,7 +659,6 @@ public class FireThief : RoleBase
         WoodNum[player.PlayerId] = 0;
         SendRPC(player);
         BonfireNight.RpcSyncBonfireNightStates();
-        NotifyRoles(SpecifyTarget: player);
     }
 
     public void SendRPC(PlayerControl player)
@@ -725,7 +720,6 @@ public class FireThief : RoleBase
         SendRPC(player);
         if (BonfireNight.BonfireState != oldBonfireState)
             BonfireNight.RpcSyncBonfireNightStates();
-        NotifyRoles(SpecifyTarget: player);
     }
 
     public override bool OnCheckMurderAsKiller(PlayerControl killer, PlayerControl target)
@@ -752,8 +746,6 @@ public class FireThief : RoleBase
             }
             SendRPC(killer);
             SendRPC(target);
-            NotifyRoles(SpecifyTarget: killer);
-            NotifyRoles(SpecifyTarget: target);
         }
     }
 
@@ -784,7 +776,7 @@ public class FireThief : RoleBase
             tree.Wood--;
             if (tree.Wood <= 0)
             {
-                tree.Tree.Despawn();
+                tree.Tree.TP(new(50f, 50f));
             }
         }
         return tree;
@@ -798,7 +790,7 @@ public class FireThief : RoleBase
             tree.Wood--;
             if (tree.Wood <= 0)
             {
-                tree.SakuraTree.Despawn();
+                tree.SakuraTree.TP(new(50f, 50f));
             }
         }
         return tree;

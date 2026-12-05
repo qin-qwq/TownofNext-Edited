@@ -13,6 +13,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using TMPro;
 using TONE.Modules;
 using TONE.Modules.ChatManager;
 using TONE.Modules.Rpc;
@@ -296,6 +297,7 @@ public static class Utils
     {
         if (role is CustomRoles.PWoodCollector or CustomRoles.CWoodCollector or CustomRoles.FireThief) return GetString("ModeDescribe.BonfireNight");
         if (role is CustomRoles.YellowWarrior or CustomRoles.GreenWarrior or CustomRoles.Usurper) return GetString("ModeDescribe.KingOfTheHill");
+        if (role is CustomRoles.RFlagCapturer or CustomRoles.BFlagCapturer or CustomRoles.FlagThief) return GetString("ModeDescribe.CaptureTheFlag");
 
         var InfoLong = GetString($"{role}" + "InfoLong");
         var CustomName = GetString($"{role}");
@@ -1719,6 +1721,11 @@ public static class Utils
             }
 
             if (player.GetCustomRole() is CustomRoles.Robber or CustomRoles.Disguiser && target.GetCustomRole() is CustomRoles.Robber or CustomRoles.Disguiser)
+            {
+                return true;
+            }
+
+            if (player.GetCustomRole() is CustomRoles.Cop or CustomRoles.CGrenadier && target.GetCustomRole() is CustomRoles.Cop or CustomRoles.CGrenadier)
             {
                 return true;
             }
@@ -3619,5 +3626,17 @@ public static class Utils
                 ((value >> 8) & 0xFF) / 255f, (value & 0xFF) / 255f);
         }
         return true;
+    }
+
+    public static void CreateNewPopup(byte targetId, string text) => CreateNewPopup(GetPlayerById(targetId), text);
+    public static void CreateNewPopup(PlayerControl target, string text)
+    {
+        var popup = GameManagerCreator.Instance.HideAndSeekManagerPrefab.DeathPopupPrefab;
+
+        var newPopUp = Object.Instantiate(popup, HudManager.Instance.transform.parent);
+
+        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextTranslatorTMP>().enabled = false;
+        newPopUp.gameObject.transform.GetChild(0).GetComponent<TextMeshPro>().text = text;
+        newPopUp.Show(target, 0);
     }
 }
