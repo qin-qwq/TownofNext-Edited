@@ -4965,7 +4965,7 @@
   "CaptureTheFlag": "Capture the Flag",
   "CaptureTheFlagInfo": "夺取旗帜以获得胜利",
   "ModeCaptureTheFlag": "Gamemode: Capture The Flag",
-  "ModeDescribe.CaptureTheFlag": "在夺旗模式中，分为<color=#ff0000>红队</color>和<color=#0000ff>蓝队</color>，如果总人数为奇数，还会出现<color=#a9a9a9>窃旗者</color>！\n夺取对方旗帜，带回己方出生点。最先获得指定分数的队伍或者在游戏时间结束时拥有最多分数的队伍胜利！\n<color=#a9a9a9>窃旗者</color>无法获胜，但可以击杀正在夺取旗帜的玩家以交换职业！",
+  "ModeDescribe.CaptureTheFlag": "In Capture the Flag mode, players are split into the <color=#ff0000>Red Team</color> and the <color=#0000ff>Blue Team</color>. If the total number of players is odd, a <color=#a9a9a9>Flag Thief</color> will also appear!\n\nCapture the enemy's flag and bring it back to your own spawn point. The first team to reach the target score, or the team with the highest score when time runs out, wins!\n\nThe <color=#a9a9a9>Flag Thief</color> cannot win, but can kill a player who is capturing a flag to swap roles with them!",
   "Remaining.CaptureTheFlag.RedPoints": "<color=#ff0000>红队分数</color>：{0}",
   "Remaining.CaptureTheFlag.BluePoints": "<color=#0000ff>蓝队分数</color>：{0}",
   "Remaining.CaptureTheFlagRed": "<color=#ff0000>红队</color> 剩余：{0}",
