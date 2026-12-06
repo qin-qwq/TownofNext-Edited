@@ -2737,7 +2737,7 @@ public static class Utils
             AmongUsClient.Instance.SendOrDisconnect(writer);
             writer.Recycle();
         }, cleanup: writer.Recycle);
-    }    
+    }
     public static void SetAllVentInteractions()
     {
         VentSystemDeterioratePatch.SerializeV2(ShipStatus.Instance.Systems[SystemTypes.Ventilation].CastFast<VentilationSystem>());
@@ -3589,14 +3589,29 @@ public static class Utils
         {
             htmlString = htmlString.ToLowerInvariant() switch
             {
-                "red" => "#FF0000", "cyan" => "#00FFFF", "blue" => "#0000FF",
-                "darkblue" => "#0000A0", "lightblue" => "#ADD8E6", "purple" => "#800080",
-                "yellow" => "#FFFF00", "lime" => "#00FF00", "fuchsia" => "#FF00FF",
-                "white" => "#FFFFFF", "silver" => "#C0C0C0", "grey" => "#808080",
-                "black" => "#000000", "orange" => "#FFA500", "brown" => "#A52A2A",
-                "maroon" => "#800000", "green" => "#008000", "olive" => "#808000",
-                "navy" => "#000080", "teal" => "#008080", "aqua" => "#00FFFF",
-                "magenta" => "#FF00FF", "clear" => "#00000000",
+                "red" => "#FF0000",
+                "cyan" => "#00FFFF",
+                "blue" => "#0000FF",
+                "darkblue" => "#0000A0",
+                "lightblue" => "#ADD8E6",
+                "purple" => "#800080",
+                "yellow" => "#FFFF00",
+                "lime" => "#00FF00",
+                "fuchsia" => "#FF00FF",
+                "white" => "#FFFFFF",
+                "silver" => "#C0C0C0",
+                "grey" => "#808080",
+                "black" => "#000000",
+                "orange" => "#FFA500",
+                "brown" => "#A52A2A",
+                "maroon" => "#800000",
+                "green" => "#008000",
+                "olive" => "#808000",
+                "navy" => "#000080",
+                "teal" => "#008080",
+                "aqua" => "#00FFFF",
+                "magenta" => "#FF00FF",
+                "clear" => "#00000000",
                 _ => ""
             };
         }

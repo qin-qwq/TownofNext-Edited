@@ -7,7 +7,6 @@ using TONE.Modules;
 using TONE.Modules.Rpc;
 using TONE.Roles.Core;
 using TONE.Roles.Crewmate;
-using TONE.Roles.Impostor;
 
 namespace TONE;
 

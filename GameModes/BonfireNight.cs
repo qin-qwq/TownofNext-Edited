@@ -1,7 +1,5 @@
 using AmongUs.GameOptions;
-using AmongUs.InnerNet.GameDataMessages;
 using Hazel;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 using TONE.Modules;
 using TONE.Modules.Rpc;

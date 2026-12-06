@@ -1,6 +1,6 @@
+using AmongUs.InnerNet.GameDataMessages;
 using System;
 using System.Text.RegularExpressions;
-using AmongUs.InnerNet.GameDataMessages;
 using TONE.Modules;
 using TONE.Modules.Rpc;
 using TONE.Roles.Coven;

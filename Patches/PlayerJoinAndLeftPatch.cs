@@ -11,7 +11,6 @@ using TONE.Patches;
 using TONE.Roles.AddOns.Common;
 using TONE.Roles.Core.AssignManager;
 using TONE.Roles.Crewmate;
-using TONE.Roles.Neutral;
 using static TONE.Translator;
 
 namespace TONE;
