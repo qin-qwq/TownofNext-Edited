@@ -166,7 +166,7 @@
     {
       "Number": "120005",
       "Title": "Guy Fawkes Night",
-      "Subtitle": "英国传统节日",
+      "Subtitle": "British traditional festival",
       "Short": "Campfire Night",
       "Body": [
         "Guy Fawkes Night is a traditional British holiday held every year on November 5. Also known as Campfire Night or Fireworks Night, it originated from the Gunpowder Plot of 1605, a conspiracy planned by the Catholic Guy Fawkes, who was executed after failing in his attempt to assassinate King James I.",
@@ -203,11 +203,11 @@
         "- 选项：禁用原版职业",
         "- F5 + F 修复黑屏（已失效）",
         "- 主菜单背景：挪威",
-        "- 游戏模式：围捕行动",
+        "- Game mode ： Manhunt",
         "\n<b>New Feature</b>",
-        "- 支持 AU MCI",
-        "- 搜索游戏支持显示 Starlight 房间",
-        "- 大多数使用击杀按钮发动技能的职业增加剩余次数显示",
+        "- Support AU MCI",
+        "- Search game support show Starlight room",
+        "- Most of the roles using kill button to active skill will show remaining used",
         "- 部分游戏模式增加计时条",
         "- 4 个成就",
         "- 主菜单视觉增强",
@@ -225,6 +225,21 @@
         "\n有关完整详情，请<link=https://tone2.top/>查看我们的网站</link> ！"
       ],
       "Date": "2026-11-01T00:00:00Z"
+    },
+    {
+      "Number": "120007",
+      "Title": "圣诞节！",
+      "Subtitle": "西方传统节日",
+      "Short": "圣诞节",
+      "Body": [
+        "基督教纪念耶稣诞生的重要节日。亦称耶稣圣诞节、主降生节，天主教亦称耶稣圣诞瞻礼。",
+        "\n耶稣诞生的日期，《圣经》并无记载。公元336年罗马教会开始在12月25日过此节。12月25日原是罗马帝国规定的太阳神诞辰。有人认为选择这天庆祝圣诞，是因为基督教徒认为耶稣就是正义、永恒的太阳。",
+        "\n5世纪中叶以后，圣诞节作为重要节日，成了教会的传统，并在东西派教会中逐渐传开。因所用历法不同等原因，各教派会举行庆祝的具体日期和活动形式也有差别。",
+        "\n圣诞节习俗传播到亚洲主要是在十九世纪中叶，日本、韩国等都受到了圣诞文化的影响。",
+        "\n现在西方在圣诞节常互赠礼物，举行欢宴，并以圣诞老人、圣诞树等增添节日气氛，已成为普遍习俗。圣诞节也成为西方世界以及其他很多地区的公共假日。",
+        "\n<b>附言：</b>上半期开放山丘之王、夺旗，下半期开放警察抓小偷、篝火之夜！"
+      ],
+      "Date": "2026-12-06T00:00:00Z"
     }
   ]
 }
