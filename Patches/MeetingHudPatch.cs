@@ -199,6 +199,28 @@ class CheckForEndVotingPatch
                 }
             }
 
+            for (int i = __instance.judgeOverrulesQueue.Count - 1; i >= 0; i--)
+            {
+                var overrule = __instance.judgeOverrulesQueue[i];
+                if (overrule.OverruledPlayerId == PlayerId.Invalid) continue;
+
+                var judge = GetPlayerById(overrule.JudgePlayerId);
+                if (!judge || !judge.IsAlive() || judge.Data.Disconnected)
+                {
+                    __instance.judgeOverrulesQueue.RemoveAt(i);
+                    continue;
+                }
+
+                var target = GetPlayerById(overrule.OverruledPlayerId);
+                if (!target || !target.IsAlive() || target.Data.Disconnected)
+                {
+                    SendMessage(GetString("VoteDead"), judge.PlayerId);
+                    overrule.OverruledPlayerId = PlayerId.Invalid;
+                    GetPlayerVoteArea(overrule.JudgePlayerId)?.UnsetHasVoted();
+                    __instance.RpcClearVote(overrule.JudgePlayerId);
+                }
+            }
+
             if (!shouldSkip)
             {
                 foreach (var ps in __instance.playerStates)

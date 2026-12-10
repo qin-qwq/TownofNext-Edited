@@ -1,4 +1,6 @@
 using System.Text;
+using Hazel;
+using TONE.Modules.Rpc;
 using TONE.Roles.Core;
 using TONE.Roles.Core.AssignManager;
 using UnityEngine;
@@ -28,7 +30,7 @@ internal class KingOfTheHill : GameModeBase
 
     public static HashSet<SystemTypes> Hills = [];
     public static readonly Dictionary<SystemTypes, HashSet<PlayerControl>> HillsState = [];
-    public static bool Draw = false;
+    private static long LastFixedUpdate;
 
     public override void SetupCustomOption()
     {
@@ -66,12 +68,6 @@ internal class KingOfTheHill : GameModeBase
         GreenTeamState.Points = 0;
         Hills.Clear();
         HillsState.Clear();
-        Draw = false;
-
-        if (Main.LIMap)
-        {
-            Hills = [.. ShipStatus.Instance.AllRooms.Select(x => x.RoomId).Shuffle(IRandom.Instance).Take(3)];
-        }
 
         switch (GetActiveMapName())
         {
@@ -116,6 +112,16 @@ internal class KingOfTheHill : GameModeBase
 
     public override void Add()
     {
+        if (Main.LIMap && GetGameMode() == CustomGameMode.KingOfTheHill)
+        {
+            Hills = [.. ShipStatus.Instance.AllRooms.Select(x => x.RoomId).Shuffle(IRandom.Instance).Take(3)];
+            foreach (var room in Hills)
+            {
+                HillsState.TryAdd(room, []);
+            }
+            RpcSyncKingOfTheHillStates();
+        }
+
         foreach (var pc in Main.EnumerateAlivePlayerControls())
         {
             if (pc.Is(CustomRoles.GM)) continue;
@@ -163,6 +169,29 @@ internal class KingOfTheHill : GameModeBase
                 }
             }
             pc.SetKillCooldown(KillCooldown.GetFloat());
+        }
+    }
+
+    public static void RpcSyncKingOfTheHillStates()
+    {
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        writer.Write(Hills.Count);
+        foreach (var hill in Hills)
+        {
+            writer.Write((byte)hill);
+        }
+        var sender = new RpcSyncGameModeStates(PlayerControl.LocalPlayer.NetId, writer);
+        RpcUtils.LateBroadcastReliableMessage(sender);
+    }
+
+    public override void ReceiveRPC(MessageReader reader)
+    {
+        var num = reader.ReadInt32();
+        for (var i = 0; i < num; i++)
+        {
+            var hill = (SystemTypes)reader.ReadByte();
+            Hills.Add(hill);
+            HillsState.TryAdd(hill, []);
         }
     }
 
@@ -265,7 +294,8 @@ internal class KingOfTheHill : GameModeBase
 
         //if (!AmongUsClient.Instance.AmHost) return;
 
-        if (lowLoad) return;
+        if (LastFixedUpdate == nowTime) return;
+        LastFixedUpdate = nowTime;
 
         foreach (var occupants in HillsState.Values)
             occupants.Clear();
@@ -330,7 +360,6 @@ class KingOfTheHillGameEndPredicate : GameEndPredicate
 
         if (GameModeBase.GetGameMode().GetGameModeClass().TimeEnded && KingOfTheHill.YellowTeamState.Points == KingOfTheHill.GreenTeamState.Points)
         {
-            KingOfTheHill.Draw = true;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
             Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.YellowWarrior) || x.Is(CustomRoles.GreenWarrior)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
             Main.DoBlockNameChange = true;
@@ -348,6 +377,7 @@ public class Usurper : RoleBase
     public override Custom_RoleType ThisRoleType => Custom_RoleType.None;
 
     public long ReviveTime = 0;
+    private long LastSelfNotify = -1;
 
     public override bool CanUseSabotage(PlayerControl pc) => false;
 
@@ -367,6 +397,7 @@ public class Usurper : RoleBase
     public override void Init()
     {
         ReviveTime = 0;
+        LastSelfNotify = -1;
     }
 
     public override void Add(byte playerId)
@@ -390,8 +421,11 @@ public class Usurper : RoleBase
     {
         if (lowLoad) return;
 
-        if (!player.IsModded())
+        if (!player.IsModded() && LastSelfNotify != nowTime)
+        {
+            LastSelfNotify = nowTime;
             NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: Hazel.SendOption.None);
+        }
 
         if (!player.IsAlive())
         {
@@ -453,9 +487,9 @@ public class Usurper : RoleBase
             var enemyTeam = target.GetCustomRole() == CustomRoles.YellowWarrior ? CustomRoles.GreenWarrior : CustomRoles.YellowWarrior;
             if (Main.EnumerateAlivePlayerControls().Any(pc => pc.Is(enemyTeam) && pc.GetPlainShipRoom()?.RoomId == room.RoomId)) return true;
 
-            killer.RpcSetCustomRole(target.GetCustomRole());
-            killer.GetRoleClass()?.OnAdd(killer.PlayerId);
-            target.RpcSetCustomRoleV2(CustomRoles.Usurper, add: true);
+            killer.RpcSetCustomRoleV2(target.GetCustomRole(), add: true);
+            target.RpcSetCustomRole(CustomRoles.Usurper);
+            target.GetRoleClass()?.OnAdd(target.PlayerId);
         }
 
         return true;

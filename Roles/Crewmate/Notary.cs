@@ -150,7 +150,7 @@ internal class Notary : RoleBase
             NotarizeList.Add(targetId);
             SendRPC(targetId);
             RPC.PlaySoundRPC(Sounds.TaskComplete, pc.PlayerId);
-            SendMessage(string.Format(GetString("NotarizeTarget"), ColorString(targetId.GetPlayerColor(), target.GetRealName()), target.GetCustomRole().ToColoredString()), 255, ColorString(GetRoleColor(CustomRoles.Notary), GetString("Notary").ToUpper()));
+            SendMessage(string.Format(GetString("NotarizeTarget"), targetId.ColoredPlayerName(), target.GetCustomRole().ToColoredString()), 255, ColorString(GetRoleColor(CustomRoles.Notary), GetString("Notary").ToUpper()));
         }
         return true;
     }

@@ -12,6 +12,7 @@ using TONE.Patches;
 using TONE.Roles.Core;
 using TONE.Roles.Core.AssignManager;
 using UnityEngine;
+using UnityEngine.UI;
 using static TONE.Translator;
 
 namespace TONE;
@@ -369,6 +370,7 @@ internal class StartGameHostPatch
         catch (Exception e) { Utils.ThrowException(e); }
         float timer = 0f;
         var start = DateTime.Now;
+        Image fillImage = null;
         while (true)
         {
             bool stopWaiting = true;
@@ -403,6 +405,8 @@ internal class StartGameHostPatch
             {
                 LoadingBarManager.Instance.ToggleLoadingBar(true);
                 LoadingBarManager.Instance.SetLoadingPercent((float)(totalSeconds / maxTimer * 100.0), StringNames.LoadingBarGameStartWaitingPlayers);
+                if (!fillImage) fillImage = GameObject.Find("Loading Bar Manager/Loading Bar/Canvas/Bar/Fill")?.GetComponent<Image>();
+                if (fillImage) fillImage.color = new Color32(255, 129, 166, 255);
             }
             yield return null;
             if (stopWaiting)
@@ -931,7 +935,6 @@ public static class RpcSetRoleReplacer
             else
             {
                 selfRoleTypes = RoleClass.ThisRoleBase.GetRoleTypesDirect();
-                if (target.MainRole == CustomRoles.JudgeTONE && target.PlayerId.GetAbilityUseLimit() < 1) selfRoleTypes = RoleTypes.Crewmate;
             }
 
             foreach (var seer in Main.PlayerStates.Values)

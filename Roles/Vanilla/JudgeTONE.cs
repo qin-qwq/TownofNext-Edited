@@ -79,6 +79,15 @@ internal class JudgeTONE : RoleBase
         AURoleOptions.JudgeTaskRequirementPercentage = JudgeTaskRequirementPercentage.GetInt();
     }
 
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
+    {
+        if (_Player && _Player.IsAlive())
+        {
+            if (_Player.GetAbilityUseLimit() >= 1) _Player.RpcSetRoleDesync(RoleTypes.Judge, _Player.GetClientId());
+            else _Player.RpcSetRoleDesync(RoleTypes.Crewmate, _Player.GetClientId());
+        }
+    }
+
     public static bool CanTrialTarget(PlayerControl target)
     {
         if (target.Is(CustomRoles.Trickster)) return false;

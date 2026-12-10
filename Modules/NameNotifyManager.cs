@@ -45,7 +45,7 @@ public static class NameNotifyManager
         //Notice[pc.PlayerId].Add(newNotification);
 
         SendRPC(pc.PlayerId);
-        Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
+        if (GameModeBase.GetGameMode() is not CustomGameMode.CaptureTheFlag) Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
 
         if (sendInLog) Logger.Info($"New name notify for {pc.GetNameWithRole().RemoveHtmlTags()}: {text} ({time}s)", "Name Notify");
     }
@@ -69,9 +69,9 @@ public static class NameNotifyManager
             if (!Notice[player.PlayerId].Any())
             {
                 Notice.Remove(player.PlayerId);
-                Utils.NotifyRoles(SpecifySeer: player, ForceLoop: false);
+                if (GameModeBase.GetGameMode() is not CustomGameMode.CaptureTheFlag) Utils.NotifyRoles(SpecifySeer: player, ForceLoop: false);
             }
-            else
+            else if (GameModeBase.GetGameMode() is not CustomGameMode.CaptureTheFlag)
             {
                 Utils.NotifyRoles(SpecifySeer: player, SpecifyTarget: player);
             }

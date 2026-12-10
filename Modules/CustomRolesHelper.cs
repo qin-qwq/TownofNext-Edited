@@ -27,6 +27,8 @@ public static class CustomRolesHelper
     }
     public static bool OtherGameModesRole(this CustomRoles role)
     {
+        if (role.IsAdditionRole() || role is CustomRoles.GM) return false;
+
         return role.GetCustomRoleType() is Custom_RoleType.None;
     }
     public static CustomRoles GetVNRole(this CustomRoles role) // RoleBase: Impostor, Shapeshifter, Crewmate, Engineer, Scientist

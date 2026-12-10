@@ -24,6 +24,8 @@ public class Necroview : IAddon
     {
         var customRole = target.GetCustomRole();
 
+        if (customRole == CustomRoles.GM) return Main.roleColors[CustomRoles.GM];
+
         if (Lich.IsCursed(target)) return "7f8c8d";
 
         foreach (var SubRole in target.GetCustomSubRoles())

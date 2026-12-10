@@ -1,3 +1,4 @@
+using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 using System.Text;
@@ -298,7 +299,6 @@ class CaptureTheFlagGameEndPredicate : GameEndPredicate
 
         if (GameModeBase.GetGameMode().GetGameModeClass().TimeEnded && CaptureTheFlag.RedTeamState.Points == CaptureTheFlag.BlueTeamState.Points)
         {
-            KingOfTheHill.Draw = true;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
             Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.RFlagCapturer) || x.Is(CustomRoles.BFlagCapturer)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
             Main.DoBlockNameChange = true;
@@ -316,6 +316,7 @@ public class FlagThief : RoleBase
     public override Custom_RoleType ThisRoleType => Custom_RoleType.None;
 
     public long ReviveTime = 0;
+    private long LastSelfNotify = -1;
 
     public override bool CanUseSabotage(PlayerControl pc) => false;
 
@@ -335,6 +336,7 @@ public class FlagThief : RoleBase
     public override void Init()
     {
         ReviveTime = 0;
+        LastSelfNotify = -1;
     }
 
     public override void Add(byte playerId)
@@ -354,12 +356,20 @@ public class FlagThief : RoleBase
         }
     }
 
+    public override void ApplyGameOptions(IGameOptions opt, byte playerId)
+    {
+        AURoleOptions.ShapeshifterCooldown = 3f;
+    }
+
     public override void OnFixedUpdate(PlayerControl player, bool lowLoad, long nowTime, int timerLowLoad)
     {
         if (lowLoad) return;
 
-        if (!player.IsModded())
+        if (!player.IsModded() && LastSelfNotify != nowTime)
+        {
+            LastSelfNotify = nowTime;
             NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
+        }
 
         if (!player.IsAlive())
         {
@@ -386,6 +396,7 @@ public class FlagThief : RoleBase
             CaptureTheFlag.BlueTeamState.PlayerId = byte.MaxValue;
             CaptureTheFlag.BlueTeamState.Flag.TP(CaptureTheFlag.BlueTeamState.Position);
             CaptureTheFlag.RedTeamState.Points++;
+            Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify(r));
             CreateNewPopup(player, r);
             SendRPC(player, r);
             CaptureTheFlag.RpcSyncCaptureTheFlagStates();
@@ -396,6 +407,7 @@ public class FlagThief : RoleBase
             CaptureTheFlag.RedTeamState.PlayerId = byte.MaxValue;
             CaptureTheFlag.RedTeamState.Flag.TP(CaptureTheFlag.RedTeamState.Position);
             CaptureTheFlag.BlueTeamState.Points++;
+            Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify(b));
             CreateNewPopup(player, b);
             SendRPC(player, b);
             CaptureTheFlag.RpcSyncCaptureTheFlagStates();
@@ -410,6 +422,7 @@ public class FlagThief : RoleBase
             {
                 var r = string.Format(GetString("CTF.PrefabCapture"), GetString("RedTeam"));
                 CaptureTheFlag.RedTeamState.PlayerId = player.PlayerId;
+                Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{player.PlayerId.ColoredPlayerName()} {r}"));
                 CreateNewPopup(player, r);
                 SendRPC(player, r);
                 CaptureTheFlag.RpcSyncCaptureTheFlagStates();
@@ -419,6 +432,7 @@ public class FlagThief : RoleBase
             {
                 var b = string.Format(GetString("CTF.PrefabCapture"), GetString("BlueTeam"));
                 CaptureTheFlag.BlueTeamState.PlayerId = player.PlayerId;
+                Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{player.PlayerId.ColoredPlayerName()} {b}"));
                 CreateNewPopup(player, b);
                 SendRPC(player, b);
                 CaptureTheFlag.RpcSyncCaptureTheFlagStates();
@@ -441,15 +455,16 @@ public class FlagThief : RoleBase
         {
             if (killer.Is(CustomRoles.FlagThief))
             {
-                killer.RpcSetCustomRole(target.GetCustomRole());
-                killer.GetRoleClass()?.OnAdd(killer.PlayerId);
-                target.RpcSetCustomRoleV2(CustomRoles.FlagThief, add: true);
+                killer.RpcSetCustomRoleV2(target.GetCustomRole(), add: true);
+                target.RpcSetCustomRole(CustomRoles.FlagThief);
+                target.GetRoleClass()?.OnAdd(target.PlayerId);
             }
 
             if (target.PlayerId == r)
             {
                 CaptureTheFlag.RedTeamState.PlayerId = byte.MaxValue;
                 CaptureTheFlag.RedTeamState.Flag.TP(CaptureTheFlag.RedTeamState.Position);
+                Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{target.PlayerId.ColoredPlayerName()} {GetString(StringNames.HasBeenKilled)}"));
                 CreateNewPopup(target, GetString(StringNames.HasBeenKilled));
                 SendRPC(target, GetString(StringNames.HasBeenKilled));
             }
@@ -457,6 +472,7 @@ public class FlagThief : RoleBase
             {
                 CaptureTheFlag.BlueTeamState.PlayerId = byte.MaxValue;
                 CaptureTheFlag.BlueTeamState.Flag.TP(CaptureTheFlag.BlueTeamState.Position);
+                Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{target.PlayerId.ColoredPlayerName()} {GetString(StringNames.HasBeenKilled)}"));
                 CreateNewPopup(target, GetString(StringNames.HasBeenKilled));
                 SendRPC(target, GetString(StringNames.HasBeenKilled));
             }
@@ -479,6 +495,7 @@ public class FlagThief : RoleBase
                 {
                     CaptureTheFlag.RedTeamState.PlayerId = byte.MaxValue;
                     CaptureTheFlag.RedTeamState.Flag.TP(CaptureTheFlag.RedTeamState.Position);
+                    Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{target.PlayerId.ColoredPlayerName()} {GetString(StringNames.HasBeenKilled)}"));
                     CreateNewPopup(target, GetString(StringNames.HasBeenKilled));
                     SendRPC(target, GetString(StringNames.HasBeenKilled));
                 }
@@ -486,6 +503,7 @@ public class FlagThief : RoleBase
                 {
                     CaptureTheFlag.BlueTeamState.PlayerId = byte.MaxValue;
                     CaptureTheFlag.BlueTeamState.Flag.TP(CaptureTheFlag.BlueTeamState.Position);
+                    Main.EnumeratePlayerControls().Where(x => !x.IsModded()).Do(x => x.Notify($"{target.PlayerId.ColoredPlayerName()} {GetString(StringNames.HasBeenKilled)}"));
                     CreateNewPopup(target, GetString(StringNames.HasBeenKilled));
                     SendRPC(target, GetString(StringNames.HasBeenKilled));
                 }
@@ -521,7 +539,7 @@ public class FlagThief : RoleBase
         Vector2 targetPos;
         if (team.PlayerId != byte.MaxValue)
         {
-            if (seer.PlayerId == team.PlayerId) return string.Empty; // 自己扛着这面旗时不显示
+            if (seer.PlayerId == team.PlayerId) return string.Empty;
             var carrier = team.PlayerId.GetPlayer();
             targetPos = carrier ? carrier.GetCustomPosition() : team.Position;
         }
@@ -545,9 +563,9 @@ public class FlagThief : RoleBase
 
         var sb = new StringBuilder();
         if (!string.IsNullOrEmpty(redArrow))
-            sb.Append(ColorString(GetRoleColor(CustomRoles.RFlagCapturer), redArrow)); // 红旗箭头
+            sb.Append(ColorString(GetRoleColor(CustomRoles.RFlagCapturer), redArrow));
         if (!string.IsNullOrEmpty(blueArrow))
-            sb.Append(ColorString(GetRoleColor(CustomRoles.BFlagCapturer), blueArrow)); // 蓝旗箭头
+            sb.Append(ColorString(GetRoleColor(CustomRoles.BFlagCapturer), blueArrow));
 
         return sb.ToString();
     }

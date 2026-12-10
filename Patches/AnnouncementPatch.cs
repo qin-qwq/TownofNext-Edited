@@ -157,7 +157,13 @@ public class ModNews
     {
         if (body.ValueKind == JsonValueKind.Array)
         {
-            var parts = body.EnumerateArray().Select(e => e.GetString()).ToArray();
+            var parts = body.EnumerateArray()
+            .Select(e =>
+            {
+                var s = e.GetString() ?? "";
+                return s.StartsWith("## ") ? $"\n<b>{s[3..]}</b>" : s;
+            })
+            .ToArray();
             return string.Join("\n", parts);
         }
         else

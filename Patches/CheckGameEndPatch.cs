@@ -620,12 +620,12 @@ class GameEndCheckerForNormal
                 if (ToGhostImpostor)
                 {
                     Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()}: changed to ImpostorGhost", "ResetRoleAndEndGame");
-                    pc.RpcSetRole(RoleTypes.ImpostorGhost);
+                    pc.RpcSetRole(isDead ? RoleTypes.ImpostorGhost : RoleTypes.Impostor);
                 }
                 else
                 {
                     Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()}: changed to CrewmateGhost", "ResetRoleAndEndGame");
-                    pc.RpcSetRole(RoleTypes.CrewmateGhost);
+                    pc.RpcSetRole(isDead ? RoleTypes.CrewmateGhost : RoleTypes.Crewmate);
                 }
                 // Put it back on so it can't be auto-muted during the delay until resuscitation ~~ TOH comment
                 pc.Data.IsDead = isDead;
@@ -829,7 +829,8 @@ class FFAGameEndPredicate : GameEndPredicate
 
         if (FFAManager.RoundTime <= 0)
         {
-            var winner = Main.EnumeratePlayerControls().Where(x => !x.Is(CustomRoles.GM) && x != null).OrderBy(x => FFAManager.GetRankOfScore(x.PlayerId)).First();
+            var winner = Main.EnumeratePlayerControls().Where(x => !x.Is(CustomRoles.GM) && x != null).OrderBy(x => FFAManager.GetRankOfScore(x.PlayerId))
+                .FirstOrDefault() ?? PlayerControl.LocalPlayer;
 
             byte winnerId;
             if (winner == null) winnerId = 0;

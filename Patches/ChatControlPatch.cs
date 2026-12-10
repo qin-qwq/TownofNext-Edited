@@ -100,6 +100,8 @@ public static class SendTargetPatch
         var localPlayer = PlayerControl.LocalPlayer;
         if (localPlayer == null) return false;
 
+        if (!localPlayer.IsAlive()) return false;
+
         switch (target)
         {
             case SendTargets.Lovers:
@@ -202,6 +204,12 @@ class ChatControllerUpdatePatch
             {
                 __instance.freeChatField.textArea.outputText.color = Color.black;
             }
+
+            // free chat
+            __instance.freeChatField.background.color = Color.white;
+
+            // quick chat
+            __instance.quickChatField.background.color = Color.white;
         }
 
         if (SendTargetPatch.SendTarget != SendTargetPatch.SendTargets.Default)

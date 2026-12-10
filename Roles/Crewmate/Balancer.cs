@@ -128,8 +128,8 @@ internal class Balancer : RoleBase
         var Tar2 = GetPlayerById(Target2);
         if (Choose)
         {
-            MeetingHudStartPatch.AddMsg(string.Format(GetString("SpecialMeeting"), ColorString(Target1.GetPlayerColor(), Tar1.GetRealName()), ColorString(Target2.GetPlayerColor(), Tar2.GetRealName()),
-                255, ColorString(GetRoleColor(CustomRoles.Balancer), GetString("Balancer").ToUpper())));
+            MeetingHudStartPatch.AddMsg(string.Format(GetString("SpecialMeeting"), Target1.ColoredPlayerName(), Target2.ColoredPlayerName()),
+                255, ColorString(GetRoleColor(CustomRoles.Balancer), GetString("Balancer").ToUpper()));
             if (!Tar1 && !Tar2 || !Tar1.IsAlive() && !Tar2.IsAlive())
             {
                 RpcVotingCompleteV2();

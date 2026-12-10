@@ -73,7 +73,6 @@ internal class Logos : RoleBase
 
     public override void Init()
     {
-        Stage ??= new List<bool>(new bool[4]);
         Stage.Clear();
         Stage.AddRange(new bool[4]);
         PreventKill = false;
@@ -94,7 +93,7 @@ internal class Logos : RoleBase
 
     public override void SetAbilityButtonText(HudManager hud, byte playerId)
     {
-        if (_Player.GetAbilityUseLimit() > 0)
+        if (playerId.GetAbilityUseLimit() > 0)
         {
             hud.KillButton?.OverrideText($"{GetString("GangsterButtonText")}");
             hud.KillButton?.SetUsesRemaining((int)playerId.GetAbilityUseLimit());
@@ -214,6 +213,8 @@ internal class Logos : RoleBase
             var player = candidates.RandomElement();
             player.RpcSetCustomRoleV2(CustomRoles.Logos, true, true);
             player.SetAbilityUseLimit(0);
+            player.ResetKillCooldown();
+            player.SetKillCooldown(forceAnime: true);
             Utils.NotifyRoles(SpecifyTarget: player);
         }
     }
@@ -332,7 +333,11 @@ internal class Philosopher : RoleBase
             .Do(x => x.Notify(Utils.ColorString(Utils.GetRoleColor(CustomRoles.Logos), GetString("Logos.UnlockStage2Ability"))));
             Logos.NowCooldown = Logos.Stage2KillCooldown.GetFloat();
             Main.EnumerateAlivePlayerControls().Where(x => x.Is(CustomRoles.Logos))
-            .Do(x => x.SyncSettings());
+            .Do(x =>
+            {
+                x.ResetKillCooldown();
+                x.SyncSettings();
+            });
             Logos.AbilityStage++;
             SendRPC();
         }
@@ -379,11 +384,19 @@ internal class Philosopher : RoleBase
     {
         var writer = MessageWriter.Get(SendOption.Reliable);
         writer.Write(Logos.AbilityStage);
+        for (var i = 0; i < 4; i++)
+        {
+            writer.Write(Logos.Stage[i]);
+        }
         RpcUtils.LateBroadcastReliableMessage(new RpcSyncRoleSkill(PlayerControl.LocalPlayer.NetId, _Player.NetId, writer));
     }
 
     public override void ReceiveRPC(MessageReader reader, PlayerControl pc)
     {
         Logos.AbilityStage = reader.ReadInt32();
+        for (var i = 0; i < 4; i++)
+        {
+            Logos.Stage[i] = reader.ReadBoolean();
+        }
     }
 }

@@ -231,13 +231,6 @@ class SetEverythingUpPatch
                     WinnerText.color = winnerId.GetPlayerColor();
                     goto EndOfText;
                 }
-            case CustomGameMode.BonfireNight:
-                {
-                    __instance.BackgroundBar.material.color = Utils.HexToColor(BonfireNight.Draw.Item2);
-                    WinnerText.text = BonfireNight.Draw.Item1;
-                    WinnerText.color = Utils.HexToColor(BonfireNight.Draw.Item2);
-                    goto EndOfText;
-                }
         }
 
         var winnerRole = (CustomRoles)CustomWinnerHolder.WinnerTeam;
@@ -283,13 +276,14 @@ class SetEverythingUpPatch
                 __instance.BackgroundBar.material.color = Utils.GetRoleColor(CustomRoles.Lovers);
                 break;
             case CustomWinner.Draw:
-                if (!KingOfTheHill.Draw)
+                var IsDraw = GameModeBase.GetGameMode() != CustomGameMode.Standard && CustomWinnerHolder.WinnerIds.Count > 0;
+                if (!IsDraw)
                 {
                     __instance.WinText.text = GetString("ForceEnd");
                     __instance.WinText.color = Color.white;
                 }
                 __instance.BackgroundBar.material.color = Color.gray;
-                WinnerText.text = KingOfTheHill.Draw ? GetString("Draw") : GetString("ForceEndText");
+                WinnerText.text = IsDraw ? GetString("Draw") : GetString("ForceEndText");
                 WinnerText.color = Color.gray;
                 break;
             case CustomWinner.NiceMini:

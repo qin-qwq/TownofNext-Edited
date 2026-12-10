@@ -42,7 +42,6 @@ internal class BonfireNight : GameModeBase
     public static long StartedAt = 0;
     public static (int, int, int) BonfireState = (0, 0, 0);
     public static bool FireThief = false;
-    public static (string, string) Draw = (string.Empty, string.Empty);
     public static int CachedWoodGrowthTime;
     public static int CachedMaxWoodRefresh;
     public static int CachedSakuraGrowthTime;
@@ -128,7 +127,6 @@ internal class BonfireNight : GameModeBase
         StartedAt = GetTimeStamp();
         BonfireState = (0, 0, 0);
         FireThief = false;
-        Draw = (string.Empty, string.Empty);
         LastStateUpdateTime = -1;
         Tree1.Wood = MaximumWoodRefreshQuantity.GetInt();
         Tree2.Wood = MaximumWoodRefreshQuantity.GetInt();
@@ -364,26 +362,18 @@ internal class BonfireNight : GameModeBase
         switch (a)
         {
             case "p":
-                Draw.Item1 = GetString("PurpleTeam") + GetString("Wins");
-                Draw.Item2 = "800080";
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.PurpleTeam);
                 Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.PWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
             case "c":
-                Draw.Item1 = GetString("CyanTeam") + GetString("Wins");
-                Draw.Item2 = "0094a3";
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.CyanTeam);
                 Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.CWoodCollector)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
             case "f":
-                Draw.Item1 = GetString("FireThief") + GetString("Wins");
-                Draw.Item2 = "a9a9a9";
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.FireThief);
                 Main.EnumeratePlayerControls().Where(x => x.Is(CustomRoles.FireThief)).Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
             case "d":
-                Draw.Item1 = GetString("Draw");
-                Draw.Item2 = "808080";
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 Main.EnumeratePlayerControls().Select(x => x.PlayerId).Do(x => CustomWinnerHolder.WinnerIds.Add(x));
                 break;
@@ -422,6 +412,16 @@ internal class BonfireNight : GameModeBase
 
         if (LastStateUpdateTime == nowTime) return;
         LastStateUpdateTime = nowTime;
+
+        var time = StartedAt + GameTime.GetInt() - nowTime;
+        if (time > 0 && time <= 60 && time % 10 == 0)
+        {
+            foreach (var player in Main.EnumeratePlayerControls())
+            {
+                if (!player.IsModded())
+                    NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
+            }
+        }
 
         var maxWood = CachedMaxWoodRefresh;
         var growTime = CachedWoodGrowthTime;
@@ -485,14 +485,14 @@ class BonfireNightGameEndPredicate : GameEndPredicate
         if (!hasCyan && !hasFireThief)
         {
             reason = GameOverReason.ImpostorDisconnect;
-            BonfireNight.SetWinner("r");
+            BonfireNight.SetWinner("p");
             return true;
         }
 
         if (!hasPerple && !hasFireThief)
         {
             reason = GameOverReason.ImpostorDisconnect;
-            BonfireNight.SetWinner("b");
+            BonfireNight.SetWinner("c");
             return true;
         }
 
@@ -505,13 +505,13 @@ class BonfireNightGameEndPredicate : GameEndPredicate
 
         if (BonfireNight.BonfireState.Item1 >= BonfireNight.WoodToWin.GetInt())
         {
-            BonfireNight.SetWinner("r");
+            BonfireNight.SetWinner("p");
             return true;
         }
 
         if (BonfireNight.BonfireState.Item2 >= BonfireNight.WoodToWin.GetInt())
         {
-            BonfireNight.SetWinner("b");
+            BonfireNight.SetWinner("c");
             return true;
         }
 
@@ -632,8 +632,6 @@ public class FireThief : RoleBase
             }
             else return;
         }
-        else if (!player.IsModded())
-            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
 
         if (!WoodNum.TryGetValue(player.PlayerId, out var wood) || wood <= 0) return;
 
@@ -657,6 +655,7 @@ public class FireThief : RoleBase
         WoodNum[player.PlayerId] = 0;
         SendRPC(player);
         BonfireNight.RpcSyncBonfireNightStates();
+        NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
     }
 
     public void SendRPC(PlayerControl player)
@@ -718,6 +717,7 @@ public class FireThief : RoleBase
         SendRPC(player);
         if (BonfireNight.BonfireState != oldBonfireState)
             BonfireNight.RpcSyncBonfireNightStates();
+        NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
     }
 
     public override bool OnCheckMurderAsKiller(PlayerControl killer, PlayerControl target)

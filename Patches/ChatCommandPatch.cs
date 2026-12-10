@@ -1789,7 +1789,7 @@ internal class ChatCommands
     {
         if (args.Length < 4)
         {
-            Utils.SendMessage(GetString("AddTagCommandUsage"), player.PlayerId);
+            Utils.SendMessage(GetString("Message.AddTagHelp"), player.PlayerId);
             return;
         }
 
@@ -1823,7 +1823,7 @@ internal class ChatCommands
         string tagName = string.Join(" ", args.Skip(3)).Trim();
         if (string.IsNullOrWhiteSpace(tagName) || tagName.Contains('\r') || tagName.Contains('\n'))
         {
-            Utils.SendMessage(GetString("AddTagCommandUsage"), player.PlayerId);
+            Utils.SendMessage(GetString("Message.AddTagHelp"), player.PlayerId);
             return;
         }
 
@@ -2835,7 +2835,7 @@ internal class ChatCommands
     {
         //if (!AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsMeeting || !pc) return false;
-        if (!pc.IsPlayerImpostorTeam() || !pc.GetCustomRole().IsImpostor()) return false;
+        if (!pc.GetCustomRole().IsImpostor()) return false;
         if (!Options.EnableImpostorChannel.GetBool()) return false;
         if (!pc.IsAlive()) return false;
         msg = msg.ToLower().Trim();
@@ -2875,7 +2875,7 @@ internal class ChatCommands
     {
         //if (!AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsMeeting || !pc) return false;
-        if (!pc.IsPlayerCovenTeam() || !pc.GetCustomRole().IsCoven()) return false;
+        if (!pc.GetCustomRole().IsCoven()) return false;
         if (!Options.EnableCovenChannel.GetBool()) return false;
         if (!pc.IsAlive()) return false;
         msg = msg.ToLower().Trim();

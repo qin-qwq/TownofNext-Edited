@@ -259,10 +259,10 @@ internal class Sniper : RoleBase
     }
     public override bool OnCheckShapeshift(PlayerControl shapeshifter, PlayerControl target, ref bool resetCooldown, ref bool shouldAnimate)
     {
-        if (shapeshifter.PlayerId == target.PlayerId) return false;
-
         if (UsePhantomBasis.GetBool())
         {
+            if (shapeshifter.PlayerId == target.PlayerId) return false;
+
             OnAbility(shapeshifter);
             return false;
         }

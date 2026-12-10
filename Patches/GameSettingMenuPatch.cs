@@ -259,6 +259,7 @@ public class GameSettingMenuPatch
         TextField.textArea.outputText.transform.localScale = new Vector3(3.5f, 2f, 1f);
         TextField.textArea.outputText.font = PLuLabel.font;
         TextField.name = "InputField";
+        TextField.charCountText.enabled = false;
 
         InputField = TextField;
 

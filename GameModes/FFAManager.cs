@@ -25,6 +25,7 @@ internal class FFAManager : GameModeBase
     public static Dictionary<byte, int> KBScore = [];
     public static Dictionary<byte, long> FFALastKill = [];
     public static int RoundTime;
+    private static long LastFixedUpdate;
 
     //Options
     public static OptionItem FFA_GameTime;
@@ -506,14 +507,13 @@ internal class FFAManager : GameModeBase
 
         if (!GameStates.IsInTask || GetGameMode() != CustomGameMode.FFA) return;
 
-        var now = Utils.GetTimeStamp();
-
-        if (lowLoad) return;
+        if (LastFixedUpdate == nowTime) return;
+        LastFixedUpdate = nowTime;
 
         RoundTime--;
         if (AmongUsClient.Instance.AmHost)
         {
-            foreach (var pc in Main.EnumeratePlayerControls().Where(pc => NameNotify.TryGetValue(pc.PlayerId, out var nn) && nn.TIMESTAMP < now).ToArray())
+            foreach (var pc in Main.EnumeratePlayerControls().Where(pc => NameNotify.TryGetValue(pc.PlayerId, out var nn) && nn.TIMESTAMP < nowTime).ToArray())
             {
                 NameNotify.Remove(pc.PlayerId);
                 SendRPCSyncNameNotify(pc);
@@ -567,7 +567,7 @@ internal class FFAManager : GameModeBase
 
                 bool sync = false;
 
-                if (FFADecreasedSpeedList.TryGetValue(pc.PlayerId, out var dstime) && dstime + FFA_ModifiedSpeedDuration.GetInt() < now)
+                if (FFADecreasedSpeedList.TryGetValue(pc.PlayerId, out var dstime) && dstime + FFA_ModifiedSpeedDuration.GetInt() < nowTime)
                 {
                     Logger.Info(pc.GetRealName() + "'s decreased speed expired", "FFA");
                     FFADecreasedSpeedList.Remove(pc.PlayerId);
@@ -575,7 +575,7 @@ internal class FFAManager : GameModeBase
                     originalSpeed.Remove(pc.PlayerId);
                     sync = true;
                 }
-                if (FFAIncreasedSpeedList.TryGetValue(pc.PlayerId, out var istime) && istime + FFA_ModifiedSpeedDuration.GetInt() < now)
+                if (FFAIncreasedSpeedList.TryGetValue(pc.PlayerId, out var istime) && istime + FFA_ModifiedSpeedDuration.GetInt() < nowTime)
                 {
                     Logger.Info(pc.GetRealName() + "'s increased speed expired", "FFA");
                     FFAIncreasedSpeedList.Remove(pc.PlayerId);
@@ -583,13 +583,13 @@ internal class FFAManager : GameModeBase
                     originalSpeed.Remove(pc.PlayerId);
                     sync = true;
                 }
-                if (FFALowerVisionList.TryGetValue(pc.PlayerId, out var lvtime) && lvtime + FFA_ModifiedSpeedDuration.GetInt() < now)
+                if (FFALowerVisionList.TryGetValue(pc.PlayerId, out var lvtime) && lvtime + FFA_ModifiedSpeedDuration.GetInt() < nowTime)
                 {
                     Logger.Info(pc.GetRealName() + "'s lower vision effect expired", "FFA");
                     FFALowerVisionList.Remove(pc.PlayerId);
                     sync = true;
                 }
-                if (FFAShieldedList.TryGetValue(pc.PlayerId, out var stime) && stime + FFA_ShieldDuration.GetInt() < now)
+                if (FFAShieldedList.TryGetValue(pc.PlayerId, out var stime) && stime + FFA_ShieldDuration.GetInt() < nowTime)
                 {
                     Logger.Info(pc.GetRealName() + "'s shield expired", "FFA");
                     FFAShieldedList.Remove(pc.PlayerId);

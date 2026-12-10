@@ -119,7 +119,7 @@ internal class Imitator : RoleBase
                 }
 
                 ImitateRole[pc.PlayerId] = role;
-                pc.ShowInfoMessage(isUI, string.Format(GetString("Imitator.ImitateTarget"), ColorString(targetId.GetPlayerColor(), target.GetRealName())), ColorString(GetRoleColor(CustomRoles.Imitator), GetString("Imitator").ToUpper()));
+                pc.ShowInfoMessage(isUI, string.Format(GetString("Imitator.ImitateTarget"), targetId.ColoredPlayerName()), ColorString(GetRoleColor(CustomRoles.Imitator), GetString("Imitator").ToUpper()));
 
                 Logger.Info($"{pc.GetNameWithRole()} Imitate {target.GetNameWithRole()}", "Imitator");
             }

@@ -50,6 +50,7 @@ internal class CopsAndRobbers : GameModeBase
     public static readonly List<JewelState> Jewel = [];
     public static readonly List<Vector2> AllLocation = [];
     public static long LastSpawnTime = 0;
+    private long LastTimeNotify = -1;
     public static PrisonState Prison;
     public static BagState Bag;
 
@@ -154,6 +155,7 @@ internal class CopsAndRobbers : GameModeBase
         Jewel.Clear();
         AllLocation.Clear();
         LastSpawnTime = 0;
+        LastTimeNotify = -1;
 
         var map = GetActiveMapName();
         (Prison.Position, Bag.Position) = map switch
@@ -341,6 +343,17 @@ internal class CopsAndRobbers : GameModeBase
 
         if (!AmongUsClient.Instance.AmHost) return;
 
+        var time = StartedAt + GameTime.GetInt() - nowTime;
+        if (time > 0 && time <= 60 && time % 10 == 0 && LastTimeNotify != nowTime)
+        {
+            LastTimeNotify = nowTime;
+            foreach (var player in Main.EnumeratePlayerControls())
+            {
+                if (!player.IsModded())
+                    NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
+            }
+        }
+
         if (LastSpawnTime == 0) return;
         if (Jewel.Count >= MaxJewels) return;
 
@@ -436,6 +449,7 @@ public class Cop : RoleBase
         if (!CopsAndRobbers.CopCanKillRobber.GetBool()) return;
         CaptureMode = !CaptureMode;
         if (player.IsNonHostModdedClient()) SendRPC(player, 0);
+        NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false);
     }
 
     public override bool OnCheckMurderAsKiller(PlayerControl killer, PlayerControl target)
@@ -452,6 +466,7 @@ public class Cop : RoleBase
             killer.SetKillCooldown(CopsAndRobbers.CaptureDuration.GetInt());
             CaptureState = (true, GetTimeStamp(), target);
             SendRPC(target, 3);
+            NotifyRoles(SpecifySeer: killer, SpecifyTarget: target, ForceLoop: false, SendOption: SendOption.None);
             return false;
         }
 
@@ -473,8 +488,6 @@ public class Cop : RoleBase
                 player.RpcTeleport(CopsAndRobbers.Prison.Position, revive: true);
             }
         }
-        else if (!player.IsModded())
-            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
 
         if (CaptureState.Item1 && player.IsAlive())
         {
@@ -483,6 +496,7 @@ public class Cop : RoleBase
             {
                 CaptureState = (false, 0, null);
                 SendRPC(null, 3);
+                NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: false, SendOption: SendOption.None);
             }
             else
             {
@@ -496,12 +510,14 @@ public class Cop : RoleBase
                         CapturePlayer(player, target);
                         CaptureState = (false, 0, null);
                         SendRPC(null, 3);
+                        NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: false, SendOption: SendOption.None);
                     }
                 }
                 else
                 {
                     CaptureState = (false, 0, null);
                     SendRPC(null, 3);
+                    NotifyRoles(SpecifySeer: player, SpecifyTarget: target, ForceLoop: false, SendOption: SendOption.None);
                     Logger.Info($"Canceled: {player.GetNameWithRole()}", "Cop");
                 }
             }
@@ -597,6 +613,7 @@ public class Cop : RoleBase
             sb.Append("<size=80%>");
         }
         if (seer.Is(CustomRoles.Cop)) sb.Append(CaptureMode ? GetString("C&R.CopCaptureMode") : GetString("C&R.CopKillMode"));
+        else sb.Append(GetAbilityTimeDisplay(seer, seen));
         if (!seer.IsModded()) sb.Append("</size>");
         return sb.ToString();
     }
@@ -620,7 +637,7 @@ public class Cop : RoleBase
 
     public override string PlayerKnowTargetColor(PlayerControl seer, PlayerControl target)
     {
-        if (target.Is(CustomRoles.Cop)) return Main.roleColors[CustomRoles.CGrenadier];
+        if (target.Is(CustomRoles.CGrenadier)) return Main.roleColors[CustomRoles.CGrenadier];
 
         if (target.Is(CustomRoles.Cop) || target.GetRoleClass() is Disguiser d && d.AbilityTime.Item1) return Main.roleColors[CustomRoles.Cop];
 
@@ -676,6 +693,7 @@ public class CGrenadier : Cop
         if (player.GetAbilityUseLimit() < 1) return;
 
         player.RpcRemoveAbilityUse();
+        player.RpcAddAbilityCD();
 
         foreach (var target in Main.EnumerateAlivePlayerControls())
         {
@@ -765,8 +783,6 @@ public class Robber : RoleBase
                 player.RpcTeleport(CopsAndRobbers.Bag.Position, revive: true);
             }
         }
-        else if (!player.IsModded())
-            NotifyRoles(SpecifySeer: player, SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
     }
 
     public override void UnShapeShiftButton(PlayerControl player)
@@ -782,6 +798,7 @@ public class Robber : RoleBase
             location.Jewel.Despawn();
             player.Notify(GetString("C&R.FindJewel"));
             SendRPC(player, 1);
+            NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             CopsAndRobbers.Jewel.RemoveAt(index);
             return;
         }
@@ -795,6 +812,7 @@ public class Robber : RoleBase
             CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
 
             SendRPC(player, 2);
+            NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             return;
         }
 
@@ -960,6 +978,7 @@ public class Disguiser : Robber
             location.Jewel.Despawn();
             player.Notify(GetString("C&R.FindJewel"));
             SendRPC(player, 1);
+            NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             CopsAndRobbers.Jewel.RemoveAt(index);
             return;
         }
@@ -973,6 +992,7 @@ public class Disguiser : Robber
             CreateNewPopup(player, GetString("C&R.PrefabStealJewel"));
 
             SendRPC(player, 2);
+            NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             return;
         }
 
@@ -981,6 +1001,7 @@ public class Disguiser : Robber
             player.RpcSetColorV2(1);
             AbilityTime = (true, AbilityDuration.GetFloat());
             SendRPC(player, 4);
+            NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             player.RpcRemoveAbilityUse();
             player.RpcAddAbilityCD();
         }
@@ -999,6 +1020,7 @@ public class Disguiser : Robber
                 }
                 AbilityTime = (false, 0f);
                 SendRPC(player, 4);
+                NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             }
         }
         base.OnFixedUpdate(player, lowLoad, nowTime, timerLowLoad);
