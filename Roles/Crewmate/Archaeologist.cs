@@ -25,7 +25,6 @@ internal class Archaeologist : RoleBase
 
     private static List<CustomRoles> addons = [];
     private static readonly Dictionary<byte, HashSet<byte>> SlateRoles = [];
-    private static byte SlatePlayerId = byte.MaxValue;
     private static SystemTypes CurrentActiveSabotage = SystemTypes.Hallway;
 
     public static OptionItem VentCooldown;
@@ -79,7 +78,6 @@ internal class Archaeologist : RoleBase
         LifeConnection = false;
         addons.Clear();
         addons.AddRange(GroupedAddons[AddonTypes.Helpful]);
-        SlatePlayerId = byte.MaxValue;
         SlateRoles.Clear();
     }
     public override void Add(byte playerId)
@@ -107,7 +105,7 @@ internal class Archaeologist : RoleBase
         RandomAntique();
     }
 
-    private void SendRPC(PlayerControl pc)
+    private void SendRPC(PlayerControl pc, byte SlatePlayerId = byte.MaxValue)
     {
         if (!pc.IsNonHostModdedClient()) return;
         var writer = MessageWriter.Get(SendOption.Reliable);
@@ -121,8 +119,8 @@ internal class Archaeologist : RoleBase
     {
         FixNextSabo = reader.ReadBoolean();
         AntiqueID = reader.ReadByte();
-        SlatePlayerId = reader.ReadByte();
-        SlateRoles[pc.PlayerId].Add(SlatePlayerId);
+        var SlatePlayerId = reader.ReadByte();
+        if (SlatePlayerId != byte.MaxValue) SlateRoles[pc.PlayerId].Add(SlatePlayerId);
     }
 
     public override void OnPet(PlayerControl pc)
@@ -274,8 +272,7 @@ internal class Archaeologist : RoleBase
                 if (pcList.Any())
                 {
                     SlateRoles[player.PlayerId].Add(rp.PlayerId);
-                    SlatePlayerId = rp.PlayerId;
-                    SendRPC(player);
+                    SendRPC(player, rp.PlayerId);
                 }
                 break;
             case 14: // 时光沙漏 - 重置所有玩家的击杀/技能冷却时间

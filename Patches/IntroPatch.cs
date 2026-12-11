@@ -733,7 +733,7 @@ class BeginCrewmatePatch
                 break;
             case CustomGameMode.CopsAndRobbers:
                 if (OperatingSystem.IsWindows()) SoundManager.Instance.PlaySound(AssetLoader.LoadClip("Unity"), true, 25f);
-                if (PlayerControl.LocalPlayer.Is(CustomRoles.Cop)) PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Detective);
+                if (PlayerControl.LocalPlayer.GetRoleClass() is Cop) PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Detective);
                 else PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Viper);
                 break;
             case CustomGameMode.KingOfTheHill:

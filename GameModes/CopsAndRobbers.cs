@@ -693,7 +693,7 @@ public class CGrenadier : Cop
         if (player.GetAbilityUseLimit() < 1) return;
 
         player.RpcRemoveAbilityUse();
-        player.RpcAddAbilityCD();
+        player.RpcAddAbilityCD(includeDuration: true);
 
         foreach (var target in Main.EnumerateAlivePlayerControls())
         {
@@ -1003,7 +1003,7 @@ public class Disguiser : Robber
             SendRPC(player, 4);
             NotifyRoles(SpecifyTarget: player, ForceLoop: false, SendOption: SendOption.None);
             player.RpcRemoveAbilityUse();
-            player.RpcAddAbilityCD();
+            player.RpcAddAbilityCD(includeDuration: true);
         }
     }
 
