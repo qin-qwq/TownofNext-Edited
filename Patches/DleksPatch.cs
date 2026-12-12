@@ -64,7 +64,7 @@ class AllMapIconsPatch
     }
 }
 
-[HarmonyPatch(typeof(StringOption), nameof(StringOption.Start))]
+[HarmonyPatch(typeof(StringOption), nameof(StringOption.Initialize))]
 class AutoSelectDleksPatch
 {
     private static void Postfix(StringOption __instance)

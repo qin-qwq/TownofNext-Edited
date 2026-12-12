@@ -8,6 +8,7 @@ public static class HauntMenuMinigameSetFilterTextPatch
 {
     public static void Postfix(HauntMenuMinigame __instance)
     {
+        if (GameStates.IsFreePlay) return;
         if (__instance.HauntTarget != null && DeadKnowRole(PlayerControl.LocalPlayer) && GameStates.IsNormalGame)
         {
             // Override job title display with custom role name

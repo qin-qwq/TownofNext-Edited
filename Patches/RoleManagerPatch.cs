@@ -5,6 +5,6 @@ internal static class TryAssignSpecialGhostRolesPatch
 {
     public static bool Prefix()
     {
-        return false;
+        return GameStates.IsFreePlay;
     }
 }

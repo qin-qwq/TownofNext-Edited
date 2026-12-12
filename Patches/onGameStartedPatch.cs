@@ -149,6 +149,7 @@ internal class ChangeRoleSettings
 
             if (AmongUsClient.Instance.AmHost)
             {
+                if (GameStates.IsNormalGame && !CustomGameModeManager.CurrentGameMode.GetGameModeClass().OpeningHours && (!PlayerControl.LocalPlayer.FriendCode.CanUseDev() || Main.BetaBuildURL.Value == "")) Options.GameMode.SetValue(0);
                 var invalidColor = Main.EnumeratePlayerControls().Where(p => p.Data.DefaultOutfit.ColorId < 0 || Palette.PlayerColors.Length <= p.Data.DefaultOutfit.ColorId);
                 if (invalidColor.Any())
                 {
@@ -772,6 +773,7 @@ public static class RpcSetRoleReplacer
     }
     public static bool Prefix()
     {
+        if (GameStates.IsFreePlay) return true;
         return !BlockSetRole;
     }
     public static void StartReplace()

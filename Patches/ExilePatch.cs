@@ -16,6 +16,7 @@ class ExileControllerWrapUpPatch
         // Due to Innersloth anti-cheat updates, this is visible only to the host
         public static void Postfix(ExileController __instance, [HarmonyArgument(0)] ExileController.InitProperties init)
         {
+            if (GameStates.IsFreePlay) return;
             if (GameModeBase.GetGameMode() is CustomGameMode.Standard && init != null && init.outfit != null && (AmongUsClient.Instance.AmHost || !Main.CurrentServerIsVanilla))
                 __instance.completeString = CheckForEndVotingPatch.TempExileMsg;
             // TempExileMsg for client is sent in RpcClose
@@ -27,12 +28,13 @@ class ExileControllerWrapUpPatch
     {
         public static void Prefix()
         {
+            if (GameStates.IsFreePlay) return;
             CheckAndDoRandomSpawn();
             CheckForEndVotingPatch.TempExiledPlayer = null;
         }
         public static void Postfix(ExileController __instance)
         {
-            if (Main.LIMap) return;
+            if (Main.LIMap || GameStates.IsFreePlay) return;
 
             try
             {
@@ -59,7 +61,7 @@ class ExileControllerWrapUpPatch
 
         public static void Postfix(AirshipExileController._WrapUpAndSpawn_d__11 __instance, ref bool __result)
         {
-            if (Main.LIMap) return;
+            if (Main.LIMap || GameStates.IsFreePlay) return;
 
             var instance = __instance.__4__this;
             if (!__result)

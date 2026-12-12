@@ -17,7 +17,7 @@ internal static class LocalPetPatch
 
     public static bool Prefix(PlayerControl __instance)
     {
-        if (!Options.UsePets.GetBool()) return true;
+        if (GameStates.IsFreePlay || !Options.UsePets.GetBool()) return true;
         if (!(AmongUsClient.Instance.AmHost && AmongUsClient.Instance.AmClient)) return true;
         if (GameStates.IsLobby || !__instance.IsAlive()) return true;
 
@@ -34,7 +34,7 @@ internal static class LocalPetPatch
 
     public static void Postfix(PlayerControl __instance)
     {
-        if (!Options.UsePets.GetBool()) return;
+        if (GameStates.IsFreePlay || !Options.UsePets.GetBool()) return;
         if (!(AmongUsClient.Instance.AmHost && AmongUsClient.Instance.AmClient)) return;
 
         __instance.petting = false;

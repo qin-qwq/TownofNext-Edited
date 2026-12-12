@@ -9,6 +9,7 @@ class CanUsePatch
     public static bool Prefix(Console __instance, [HarmonyArgument(0)] NetworkedPlayerInfo pc, [HarmonyArgument(1)] out bool canUse, [HarmonyArgument(2)] out bool couldUse)
     {
         canUse = couldUse = false;
+        if (GameStates.IsFreePlay) return true;
         // Even if you return this one with false, anything usable (buttons, etc.) other than tasks (including sabots) will remain usable.
         return __instance.AllowImpostor || Utils.HasTasks(PlayerControl.LocalPlayer.Data, false);
     }
@@ -18,6 +19,7 @@ class EmergencyMinigamePatch
 {
     public static void Postfix(EmergencyMinigame __instance)
     {
+        if (GameStates.IsFreePlay) return;
         if (Options.DisableMeeting.GetBool() || !GameModeBase.GetGameMode().GetGameModeClass().CanReport)
             __instance.Close();
         return;
@@ -31,7 +33,7 @@ class CanUseVentPatch
         [HarmonyArgument(2)] ref bool couldUse,
         ref float __result)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         PlayerControl playerControl = pc.Object;
 

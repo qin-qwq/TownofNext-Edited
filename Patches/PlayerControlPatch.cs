@@ -27,6 +27,7 @@ class CheckProtectPatch
 {
     public static bool Prefix(PlayerControl __instance, PlayerControl target)
     {
+        if (GameStates.IsFreePlay) return true;
         if (!AmongUsClient.Instance.AmHost || GameStates.IsHideNSeek) return false;
         Logger.Info($"{__instance.GetNameWithRole()} => {target.GetNameWithRole()}", "CheckProtect");
         var angel = __instance;
@@ -60,6 +61,7 @@ class CheckProtectPatch
 
     public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
     {
+        if (GameStates.IsFreePlay) return;
         var angel = __instance;
         Utils.NotifyRoles(SpecifySeer: angel);
         Utils.NotifyRoles(SpecifySeer: target);
@@ -80,7 +82,7 @@ class CheckMurderPatch
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target, bool __state = false)
     {
         if (!AmongUsClient.Instance.AmHost) return false;
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         var killer = __instance;
 
@@ -375,6 +377,7 @@ class MurderPlayerPatch
 {
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target, [HarmonyArgument(1)] MurderResultFlags resultFlags, ref bool __state)
     {
+        if (GameStates.IsFreePlay) return true;
         Logger.Info($"{__instance.GetNameWithRole().RemoveHtmlTags()} => {target.GetNameWithRole().RemoveHtmlTags()}{(target.IsProtected() ? "(Protected)" : "")}, flags : {resultFlags}", "MurderPlayer Prefix");
 
         if (GameStates.IsLobby)
@@ -551,6 +554,7 @@ class RpcMurderPlayerPatch
 {
     public static bool Prefix(PlayerControl __instance, PlayerControl target, bool didSucceed)
     {
+        if (GameStates.IsFreePlay) return true;
         if (!AmongUsClient.Instance.AmHost)
             Logger.Error("Client is calling RpcMurderPlayer, are you Hacking?", "RpcMurderPlayerPatch.Prefix");
 
@@ -629,6 +633,7 @@ public static class CheckShapeshiftPatch
     private static readonly LogHandler logger = Logger.Handler(nameof(PlayerControl.CheckShapeshift));
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target, [HarmonyArgument(1)] bool shouldAnimate)
     {
+        if (GameStates.IsFreePlay) return true;
         if (AmongUsClient.Instance.IsGameOver || !AmongUsClient.Instance.AmHost)
         {
             return false;
@@ -765,6 +770,7 @@ class ShapeshiftPatch
 {
     public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target, [HarmonyArgument(1)] bool animate)
     {
+        if (GameStates.IsFreePlay) return;
         Logger.Info($"{__instance?.GetNameWithRole().RemoveHtmlTags()} => {target?.GetNameWithRole().RemoveHtmlTags()}", "ShapeshiftPatch");
 
         var shapeshifter = __instance;
@@ -818,6 +824,7 @@ class ReportDeadBodyPatch
     public static bool BypassComms = false;
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] NetworkedPlayerInfo target)
     {
+        if (GameStates.IsFreePlay) return true;
         if (GameStates.IsMeeting || GameStates.IsHideNSeek) return false;
 
         if (EAC.RpcReportDeadBodyCheck(__instance, target))
@@ -1724,7 +1731,7 @@ class PlayerStartPatch
 {
     public static void Postfix(PlayerControl __instance)
     {
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         var roleText = Object.Instantiate(__instance.cosmetics.nameText);
         roleText.transform.SetParent(__instance.cosmetics.nameText.transform);
@@ -1760,7 +1767,7 @@ class CoEnterVentPatch
         var instance = __instance.__4__this;
         var id = __instance.id;
 
-        if (!AmongUsClient.Instance.AmHost || GameStates.IsHideNSeek) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
         Logger.Info($" {instance.myPlayer.GetNameWithRole().RemoveHtmlTags()}, Vent ID: {id}", "CoEnterVent");
 
         //FFA
@@ -1840,7 +1847,7 @@ class EnterVentPatch
 {
     public static void Postfix(Vent __instance, [HarmonyArgument(0)] PlayerControl pc)
     {
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         Main.LastEnteredVent.Remove(pc.PlayerId);
         Main.LastEnteredVent.Add(pc.PlayerId, __instance);
@@ -1900,7 +1907,7 @@ class CoExitVentPatch
 
         var instance = __instance.__4__this;
         var id = __instance.id;
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
         Logger.Info($" {instance.myPlayer.GetNameWithRole().RemoveHtmlTags()}, Vent ID: {id}", "CoExitVent");
 
         var player = instance.myPlayer;
@@ -1933,7 +1940,7 @@ class PlayerControlCompleteTaskPatch
 {
     public static bool Prefix(PlayerControl __instance, uint idx)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         var player = __instance;
         var playerTask = player.myTasks?.ToArray().FirstOrDefault(task => task.Id == idx);
@@ -2117,7 +2124,7 @@ class RpcSetColorPatch
 {
     public static void Postfix(PlayerControl __instance, byte bodyColor)
     {
-        if (Main.IntroDestroyed || __instance == null) return;
+        if (GameStates.IsFreePlay || Main.IntroDestroyed || __instance == null) return;
 
         Logger.Info($"PlayerId: {__instance.PlayerId} - playerColor: {bodyColor}", "RpcSetColor");
         if (bodyColor == 255) return;
@@ -2131,6 +2138,7 @@ class CmdCheckNameVersionCheckPatch
 {
     public static void Postfix()
     {
+        if (GameStates.IsFreePlay) return;
         RPC.RpcVersionCheck();
     }
 }
@@ -2155,7 +2163,7 @@ public static class PlayerControlMixupOutfitPatch
 {
     public static void Postfix(PlayerControl __instance)
     {
-        if (!__instance.IsAlive())
+        if (GameStates.IsFreePlay || !__instance.IsAlive())
         {
             return;
         }
@@ -2190,6 +2198,7 @@ public static class PlayerControlCheckSporeTriggerPatch
 {
     public static bool Prefix()
     {
+        if (GameStates.IsFreePlay) return true;
         if (AmongUsClient.Instance.AmHost)
         {
             return !Options.DisableSporeTriggerOnFungle.GetBool();
@@ -2203,6 +2212,7 @@ public static class PlayerControlCheckUseZiplinePatch
 {
     public static bool Prefix([HarmonyArgument(2)] bool fromTop)
     {
+        if (GameStates.IsFreePlay) return true;
         if (AmongUsClient.Instance.AmHost && Options.DisableZiplineOnFungle.GetBool())
         {
             if (Options.DisableZiplineFromTop.GetBool() && fromTop) return false;
@@ -2217,7 +2227,7 @@ public static class PlayerControlDiePatch
 {
     public static void Postfix(PlayerControl __instance, DeathReason reason)
     {
-        if (!AmongUsClient.Instance.AmHost || __instance == null) return;
+        if (!AmongUsClient.Instance.AmHost || __instance == null || GameStates.IsFreePlay) return;
         var playerId = __instance.PlayerId;
         // Skip Tasks while Anti Blackout but not for real exiled
         if (AntiBlackout.SkipTasks && AntiBlackout.ExilePlayerId != playerId) return;
@@ -2278,7 +2288,7 @@ class PlayerControlSetRolePatch
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] ref RoleTypes roleType, [HarmonyArgument(1)] ref bool canOverrideRole)
     {
         // Skip first assign
-        if (RpcSetRoleReplacer.BlockSetRole || GameStates.IsHideNSeek) return true;
+        if (RpcSetRoleReplacer.BlockSetRole || GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         canOverrideRole = true;
         if (GameStates.IsHideNSeek || __instance == null) return true;

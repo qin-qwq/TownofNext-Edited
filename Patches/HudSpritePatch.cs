@@ -108,6 +108,7 @@ public static class AbilityButtonPatch
 {
     public static bool Prefix(AbilityButton __instance, AbilityButtonSettings settings)
     {
+        if (GameStates.IsFreePlay) return true;
         var localPlayer = PlayerControl.LocalPlayer;
         if ((!localPlayer.IsAlive() || localPlayer.Data.IsDead) && !localPlayer.Is(CustomRoles.Wraithh)) return true;
 

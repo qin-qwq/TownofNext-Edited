@@ -9,7 +9,7 @@ class ShowFolderPatch
     private static TaskFolder CustomRolesFolder;
     public static void Prefix(TaskAdderGame __instance, [HarmonyArgument(0)] TaskFolder taskFolder)
     {
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         if (__instance.Root == taskFolder && CustomRolesFolder == null)
         {
@@ -25,7 +25,7 @@ class ShowFolderPatch
     }
     public static void Postfix(TaskAdderGame __instance, [HarmonyArgument(0)] TaskFolder taskFolder)
     {
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         Logger.Info("Opened " + taskFolder.FolderName, "TaskFolder");
         float xCursor = 0f;
@@ -69,7 +69,7 @@ class TaskAddButtonUpdatePatch
 {
     public static bool Prefix(TaskAddButton __instance)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         try
         {
@@ -89,7 +89,7 @@ class AddTaskButtonPatch
 {
     public static bool Prefix(TaskAddButton __instance)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         try
         {

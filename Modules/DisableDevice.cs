@@ -152,6 +152,7 @@ public class RemoveDisableDevicesPatch
 
     public static void UpdateDisableDevices()
     {
+        if (GameStates.IsFreePlay) return;
         var player = PlayerControl.LocalPlayer;
         bool ignore = player.Is(CustomRoles.GM) ||
             !player.IsAlive() ||

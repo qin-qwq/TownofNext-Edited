@@ -5,7 +5,7 @@ class CustomTaskCountsPatch
 {
     public static bool Prefix(GameData __instance)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         __instance.TotalTasks = 0;
         __instance.CompletedTasks = 0;

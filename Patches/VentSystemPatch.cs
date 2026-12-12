@@ -185,7 +185,7 @@ static class VentSystemIsVentCurrentlyBeingCleanedPatch
     // Patch block use vent for host becouse host always skips RpcSerializeVent
     public static bool Prefix([HarmonyArgument(0)] int id, ref bool __result)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
 
         if (PlayerControl.LocalPlayer.CantUseVent(id))
         {

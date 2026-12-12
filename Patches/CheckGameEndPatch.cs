@@ -29,6 +29,7 @@ class CheckTaskCompletionPatch
 {
     public static bool Prefix(ref bool __result)
     {
+        if (GameStates.IsFreePlay) return true;
         if (Options.DisableTaskWin.GetBool() || Options.NoGameEnd.GetBool() || TaskState.InitialTotalTasks == 0 || GameModeBase.GetGameMode() == CustomGameMode.FFA)
         {
             __result = false;
@@ -46,7 +47,7 @@ class GameEndCheckerForNormal
 
     public static bool Prefix()
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
 
         if (predicate == null || ShouldNotCheck) return false;
 

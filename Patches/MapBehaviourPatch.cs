@@ -22,6 +22,7 @@ public class MapBehaviourPatch
     [HarmonyPostfix]
     public static void Postfix(MapBehaviour __instance)
     {
+        if (GameStates.IsFreePlay) return;
         if (PlayerControl.LocalPlayer.IsAlive() && PlayerControl.LocalPlayer.GetRoleClass() is NiceHacker nh && nh.InAbility.Item1)
         {
             __instance.ShowCountOverlay(true, true, true);

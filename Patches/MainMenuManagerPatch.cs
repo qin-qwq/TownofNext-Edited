@@ -183,14 +183,6 @@ public static class MainMenuManagerPatch
                 GetString("Website")); //"Website"
         }
         websiteButton.gameObject.SetActive(Main.ShowWebsiteButton);
-
-        var howToPlayButton = __instance.howToPlayButton;
-        var freeplayButton = howToPlayButton.transform.parent.Find("FreePlayButton");
-
-        if (freeplayButton != null) freeplayButton.gameObject.SetActive(false);
-
-        howToPlayButton.transform.SetLocalX(0);
-
     }
 
     public static PassiveButton CreateButton(string name, Vector3 localPosition, Color32 normalColor, Color32 hoverColor, UnityEngine.Events.UnityAction action, string label, Vector2? scale = null)

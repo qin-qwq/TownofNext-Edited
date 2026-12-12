@@ -22,7 +22,6 @@ internal class Swooper : RoleBase
     private static OptionItem SwooperCooldown;
     private static OptionItem SwooperDuration;
 
-    private static readonly Dictionary<byte, long> InvisCooldown = [];
     private static readonly Dictionary<byte, long> InvisDuration = [];
 
     public override void SetupCustomOption()
@@ -35,28 +34,19 @@ internal class Swooper : RoleBase
     }
     public override void Init()
     {
-        InvisCooldown.Clear();
         InvisDuration.Clear();
-    }
-    public override void Add(byte playerId)
-    {
-        InvisCooldown[playerId] = Utils.GetTimeStamp();
     }
     private void SendRPC(PlayerControl pc)
     {
         if (!pc.IsNonHostModdedClient()) return;
         var writer = MessageWriter.Get(SendOption.Reliable);
-        writer.Write(InvisCooldown.GetValueOrDefault(pc.PlayerId, -1).ToString());
         writer.Write(InvisDuration.GetValueOrDefault(pc.PlayerId, -1).ToString());
         RpcUtils.LateBroadcastReliableMessage(new RpcSyncRoleSkill(PlayerControl.LocalPlayer.NetId, _Player.NetId, writer));
     }
     public override void ReceiveRPC(MessageReader reader, PlayerControl NaN)
     {
-        InvisCooldown.Clear();
         InvisDuration.Clear();
-        long cooldown = long.Parse(reader.ReadString());
         long invis = long.Parse(reader.ReadString());
-        if (cooldown > 0) InvisCooldown.Add(PlayerControl.LocalPlayer.PlayerId, cooldown);
         if (invis > 0) InvisDuration.Add(PlayerControl.LocalPlayer.PlayerId, invis);
     }
 
@@ -66,7 +56,7 @@ internal class Swooper : RoleBase
     }
 
     private static bool CanGoInvis(byte id)
-        => GameStates.IsInTask && !InvisCooldown.ContainsKey(id);
+        => GameStates.IsInTask;
 
     private static bool IsInvis(byte id)
         => InvisDuration.ContainsKey(id);
@@ -90,15 +80,7 @@ internal class Swooper : RoleBase
     public override void OnFixedUpdate(PlayerControl player, bool lowLoad, long nowTime, int timerLowLoad)
     {
         if (lowLoad) return;
-        var playerId = player.PlayerId;
         var needSync = false;
-
-        if (InvisCooldown.TryGetValue(playerId, out var oldTime) && (oldTime + (long)SwooperCooldown.GetFloat() - nowTime) < 0)
-        {
-            InvisCooldown.Remove(playerId);
-            if (!player.IsModded()) player.Notify(GetString("SwooperCanVent"), hasPriority: true, sendInLog: false);
-            needSync = true;
-        }
 
         foreach (var swoopInfo in InvisDuration)
         {
@@ -110,9 +92,6 @@ internal class Swooper : RoleBase
 
             if (remainTime < 0 || !swooper.IsAlive())
             {
-                InvisCooldown.Remove(swooperId);
-                InvisCooldown.Add(swooperId, nowTime);
-
                 swooper.Notify(GetString("SwooperInvisStateOut"), hasPriority: true, sendInLog: false);
                 swooper.RpcMakeVisible();
                 swooper.RpcResetAbilityCooldown();
@@ -160,12 +139,10 @@ internal class Swooper : RoleBase
             SendRPC(swooper);
         }
 
-        InvisCooldown.Clear();
         InvisDuration.Clear();
     }
     public override void AfterMeetingTasks()
     {
-        InvisCooldown.Clear();
         InvisDuration.Clear();
 
         foreach (var swooperId in _playerIdList)
@@ -173,7 +150,6 @@ internal class Swooper : RoleBase
             var swooper = Utils.GetPlayerById(swooperId);
             if (!swooper.IsAlive()) continue;
 
-            InvisCooldown.Add(swooperId, Utils.GetTimeStamp());
             SendRPC(swooper);
         }
     }
@@ -190,15 +166,6 @@ internal class Swooper : RoleBase
         {
             var remainTime = InvisDuration[seerId] + (long)SwooperDuration.GetFloat() - Utils.GetTimeStamp();
             str.Append(string.Format(GetString("SwooperInvisStateCountdown"), remainTime + 1));
-        }
-        else if (InvisCooldown.TryGetValue(seerId, out var time))
-        {
-            var cooldown = time + (long)SwooperCooldown.GetFloat() - Utils.GetTimeStamp();
-            str.Append(string.Format(GetString("SwooperInvisCooldownRemain"), cooldown + 1));
-        }
-        else
-        {
-            str.Append(GetString("SwooperCanVent"));
         }
         return str.ToString();
     }

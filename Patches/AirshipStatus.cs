@@ -6,6 +6,7 @@ public static class AirshipStatusPrespawnStepPatch
 {
     public static bool Prefix()
     {
+        if (GameStates.IsFreePlay) return true;
         Logger.Info("AirshipStatus.PrespawnStep called", "AirshipStatus");
 
         if (PlayerControl.LocalPlayer.Is(CustomRoles.GM))

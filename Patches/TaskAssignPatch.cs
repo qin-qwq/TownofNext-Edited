@@ -121,7 +121,7 @@ class RpcSetTasksPatch
     public static bool Prefix(NetworkedPlayerInfo __instance)
     {
         if (!AmongUsClient.Instance.AmHost) return false;
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         // null measure
         if (Main.RealOptionsData == null)

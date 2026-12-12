@@ -21,7 +21,7 @@ public class SabotageSystemPatch
     {
         private static void Prefix(ReactorSystemType __instance)
         {
-            if (!Options.SabotageTimeControl.GetBool()) return;
+            if (GameStates.IsFreePlay || !Options.SabotageTimeControl.GetBool()) return;
             if (GameStates.AirshipIsActive) return;
 
             // If Reactor sabotage is end
@@ -63,7 +63,7 @@ public class SabotageSystemPatch
     {
         private static void Prefix(HeliSabotageSystem __instance)
         {
-            if (!Options.SabotageTimeControl.GetBool()) return;
+            if (GameStates.IsFreePlay || !Options.SabotageTimeControl.GetBool()) return;
             if (!GameStates.AirshipIsActive) return;
 
             // If Reactor sabotage is end (Airship)
@@ -89,7 +89,7 @@ public class SabotageSystemPatch
     {
         private static void Prefix(LifeSuppSystemType __instance)
         {
-            if (!Options.SabotageTimeControl.GetBool()) return;
+            if (GameStates.IsFreePlay || !Options.SabotageTimeControl.GetBool()) return;
             if (Utils.GetActiveMapName() is MapNames.Polus or MapNames.Airship or MapNames.Fungle) return;
 
             // If O2 sabotage is end
@@ -125,6 +125,7 @@ public class SabotageSystemPatch
     {
         public static void Postfix()
         {
+            if (GameStates.IsFreePlay) return;
             Logger.Info($" IsActive", "MushroomMixupSabotageSystem.UpdateSystem.Postfix");
 
             foreach (var pc in Main.EnumerateAlivePlayerControls())
@@ -146,7 +147,7 @@ public class SabotageSystemPatch
         {
             __state = __instance.IsActive;
 
-            if (!Options.SabotageTimeControl.GetBool()) return;
+            if (GameStates.IsFreePlay || !Options.SabotageTimeControl.GetBool()) return;
             if (!GameStates.FungleIsActive) return;
 
             // If Mushroom Mixup sabotage is end
@@ -168,7 +169,7 @@ public class SabotageSystemPatch
         }
         public static void Postfix(MushroomMixupSabotageSystem __instance, bool __state)
         {
-            if (GameStates.IsHideNSeek) return;
+            if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
             // if Mushroom Mixup Sabotage is end
             if (__instance.IsActive != __state && !Main.MeetingIsStarted)
@@ -212,6 +213,7 @@ public class SabotageSystemPatch
     {
         private static bool Prefix(SwitchSystem __instance, [HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)
         {
+            if (GameStates.IsFreePlay) return true;
             if (GameStates.IsHideNSeek) return false;
 
             byte amount;
@@ -328,6 +330,7 @@ public class SabotageSystemPatch
 
         private static bool Prefix([HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)
         {
+            if (GameStates.IsFreePlay) return true;
             if (GameStates.IsHideNSeek) return false;
 
             byte amount;
@@ -371,7 +374,7 @@ public class SabotageSystemPatch
         public static void Postfix(SabotageSystemType __instance, bool __runOriginal)
         {
             // __runOriginal - the result that was returned from Prefix
-            if (!AmongUsClient.Instance.AmHost || GameStates.IsHideNSeek || !__runOriginal || !isCooldownModificationEnabled)
+            if (!AmongUsClient.Instance.AmHost || GameStates.IsHideNSeek || GameStates.IsFreePlay || !__runOriginal || !isCooldownModificationEnabled)
             {
                 return;
             }
@@ -386,6 +389,7 @@ public class SabotageSystemPatch
         {
             private static bool Prefix([HarmonyArgument(1)] MessageReader msgReader)
             {
+                if (GameStates.IsFreePlay) return true;
                 byte amount;
                 {
                     var newReader = MessageReader.Get(msgReader);

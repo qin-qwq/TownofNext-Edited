@@ -177,7 +177,7 @@ class SetVentOutlinePatch
 {
     public static void Postfix(Vent __instance, [HarmonyArgument(1)] ref bool mainTarget)
     {
-        if (GameStates.IsHideNSeek) return;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         var player = PlayerControl.LocalPlayer;
         Color color = player.GetRoleColor();
@@ -228,7 +228,7 @@ class VentButtonDoClickPatch
 {
     public static bool Prefix(VentButton __instance)
     {
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         var pc = PlayerControl.LocalPlayer;
         {
@@ -244,7 +244,7 @@ class MapBehaviourShowPatch
 {
     public static void Prefix(MapBehaviour __instance, ref MapOptions opts)
     {
-        if (GameStates.IsMeeting || GameStates.IsHideNSeek) return;
+        if (GameStates.IsMeeting || GameStates.IsHideNSeek || GameStates.IsFreePlay) return;
 
         var player = PlayerControl.LocalPlayer;
 
@@ -385,6 +385,7 @@ internal static class SabotageMapPatch
 
     public static void Postfix(InfectedOverlay __instance)
     {
+        if (GameStates.IsFreePlay) return;
         float perc = __instance.sabSystem.PercentCool;
         int total = __instance.sabSystem.initialCooldown ? 10 : 30;
         if (SabotageSystemTypeRepairDamagePatch.isCooldownModificationEnabled) total = (int)SabotageSystemTypeRepairDamagePatch.modifiedCooldownSec;
@@ -428,6 +429,7 @@ internal static class MapRoomDoorsUpdatePatch
 
     public static bool Prefix(MapRoom __instance)
     {
+        if (GameStates.IsFreePlay) return true;
         if (!__instance.door || !ShipStatus.Instance) return false;
 
         SystemTypes room = __instance.room;

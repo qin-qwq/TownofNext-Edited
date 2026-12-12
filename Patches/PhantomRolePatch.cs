@@ -52,7 +52,7 @@ public static class PhantomRolePatch
     [HarmonyPatch(nameof(PlayerControl.CheckVanish)), HarmonyPrefix]
     private static bool CheckVanish_Prefix(PlayerControl __instance)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
         Logger.Info($" {__instance.GetNameWithRole()}", "CheckVanish");
         return __instance.AmOwner && CheckTrigger(__instance); // This is assuming that all non-host vanish requests are for ability triggers and should be cancelled
     }

@@ -6,6 +6,7 @@ internal class DialogueBoxPatch
     [HarmonyPatch(nameof(DialogueBox.Show)), HarmonyPrefix]
     public static bool Show_Prefix(DialogueBox __instance, string dialogue)
     {
+        if (GameStates.IsFreePlay) return true;
         __instance.target.text = dialogue;
         if (Minigame.Instance != null)
             Minigame.Instance.Close();

@@ -909,6 +909,7 @@ internal static class IntroCutsceneDestroyPatch
 
     public static void Prefix()
     {
+        if (GameStates.IsFreePlay) return;
         if (AmongUsClient.Instance.AmHost && !AmongUsClient.Instance.IsGameOver)
         {
             if (!OperatingSystem.IsWindows()) Logger.Info("IntroCutscene destroyed for Starlight", "IntroCutscene");

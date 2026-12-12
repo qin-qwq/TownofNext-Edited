@@ -10,6 +10,11 @@ public static class MovingPlatformBehaviourPatch
     [HarmonyPatch(nameof(MovingPlatformBehaviour.Start)), HarmonyPrefix]
     public static void Start_Prefix(MovingPlatformBehaviour __instance)
     {
+        if (GameStates.IsFreePlay)
+        {
+            isDisabled = false;
+            return;
+        }
         isDisabled = Options.DisableAirshipMovingPlatform.GetBool();
 
         if (isDisabled)
@@ -31,6 +36,7 @@ public static class MovingPlatformBehaviourPatch
     [HarmonyPatch(nameof(MovingPlatformBehaviour.Use), typeof(PlayerControl)), HarmonyPrefix]
     public static bool UsePrefix([HarmonyArgument(0)] PlayerControl player)
     {
+        if (GameStates.IsFreePlay) return true;
         // Block use moving platform
         if (Main.PlayerStates.TryGetValue(player.PlayerId, out var state) && !state.CanUseMovingPlatform)
         {

@@ -47,6 +47,12 @@ class OnGameJoinedPatch
         FixedUpdateInNormalGamePatch.RoleTextCache.Clear();
         Utils.GetRegionName(ServerManager.Instance.CurrentRegion ?? null);
 
+        if (GameStates.IsFreePlay)
+        {
+            JoiningGame = false;
+            return;
+        }
+
         if (AmongUsClient.Instance.AmHost) // Execute the following only on the Host
         {
             EndGameManagerPatch.IsRestarting = false;
@@ -188,7 +194,8 @@ class DisconnectInternalPatch
         }
         GameStates.InGame = false;
         Logger.Info($"Disconnect (Reason:{reason}:{stringReason}, ping:{__instance.Ping})", "Reason Disconnect");
-        RehostManager.OnDisconnectInternal(reason);
+        if (!GameStates.IsFreePlay)
+            RehostManager.OnDisconnectInternal(reason);
         DataFlagRateLimiter.DropQueue();
         GameModeBase.GetGameMode().GetGameModeClass().StopBeep();
         CloudLobby.ResetLobbySharing();
@@ -607,7 +614,7 @@ class InnerNetClientSpawnPatch
 {
     public static void Postfix([HarmonyArgument(1)] int ownerId, [HarmonyArgument(2)] SpawnFlags flags)
     {
-        if (!AmongUsClient.Instance.AmHost || flags != SpawnFlags.IsClientCharacter) return;
+        if (!AmongUsClient.Instance.AmHost || flags != SpawnFlags.IsClientCharacter || GameStates.IsFreePlay) return;
 
         ClientData client = Utils.GetClientById(ownerId);
 

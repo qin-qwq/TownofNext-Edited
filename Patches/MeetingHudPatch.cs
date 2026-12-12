@@ -27,6 +27,7 @@ class MeetingHudPopulateVotesPatch
 {
     public static void Prefix(MeetingHud __instance)
     {
+        if (GameStates.IsFreePlay) return;
         PlayerVoteArea swapped1 = null;
         PlayerVoteArea swapped2 = null;
 
@@ -52,7 +53,7 @@ class CheckForEndVotingPatch
     public static NetworkedPlayerInfo TempExiledPlayer;
     public static bool Prefix(MeetingHud __instance)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
 
         //Meeting Skip with vote counting on keystroke (F6)
         var shouldSkip = false;
@@ -822,7 +823,7 @@ class CastVotePatch
 {
     public static bool Prefix(MeetingHud __instance, PlayerId srcPlayerId, PlayerId suspectPlayerId)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
         var voter = GetPlayerById(srcPlayerId);
         if (voter == null || !voter.IsAlive()) return false;
 
@@ -976,7 +977,7 @@ class SetJudgeOverrulePatch
 {
     public static bool Prefix(MeetingHud __instance, PlayerId judgePlayerId, PlayerId targetPlayerId, ushort overruleNonce)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
         var srcPlayerId = judgePlayerId;
         var suspectPlayerId = targetPlayerId;
         var voter = GetPlayerById(srcPlayerId);
@@ -1340,6 +1341,7 @@ class MeetingHudStartPatch
     }
     public static void Prefix(/*MeetingHud __instance*/)
     {
+        if (GameStates.IsFreePlay) return;
         Logger.Info("------------Opening of the session------------", "Phase");
         ChatUpdatePatch.DoBlockChat = true;
         GameStates.AlreadyDied |= !IsAllAlive;
@@ -1352,6 +1354,7 @@ class MeetingHudStartPatch
     }
     public static void Postfix(MeetingHud __instance)
     {
+        if (GameStates.IsFreePlay) return;
         SoundManager.Instance.ChangeAmbienceVolume(0f);
         if (!GameStates.IsModHost) return;
 
@@ -1674,7 +1677,7 @@ class MeetingHudUpdatePatch
     // Force call RpcClose here
     public static bool Prefix(MeetingHud __instance)
     {
-        if (__instance.CurrentState != MeetingHud.MeetingStates.Results)
+        if (GameStates.IsFreePlay || __instance.CurrentState != MeetingHud.MeetingStates.Results)
         {
             return true;
         }
@@ -1779,7 +1782,7 @@ class SetHighlightedPatch
 {
     public static bool Prefix(PlayerVoteArea __instance, bool value)
     {
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
         if (!__instance.HighlightedFX) return false;
         __instance.HighlightedFX.enabled = value;
         return false;
@@ -1790,6 +1793,7 @@ class MeetingHudOnDestroyPatch
 {
     public static void Postfix()
     {
+        if (GameStates.IsFreePlay) return;
         MeetingStates.FirstMeeting = false;
         Logger.Info("------------End Meeting------------", "Phase");
         if (AmongUsClient.Instance.AmHost)
@@ -1836,6 +1840,7 @@ class MeetingHudRpcClosePatch
 {
     public static bool Prefix(MeetingHud __instance)
     {
+        if (GameStates.IsFreePlay) return true;
         Logger.Info("MeetingHud.RpcClose is being called", "MeetingHudRpcClosePatch");
         // Send SetName rpc together with Close rpc
         if (GameModeBase.GetGameMode() is CustomGameMode.Standard && !Main.CurrentServerIsVanilla)
@@ -1932,7 +1937,7 @@ class NetworkedPlayerInfoSerializePatch
     private static string LastName = string.Empty;
     public static void Prefix(NetworkedPlayerInfo __instance)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return;
 
         if (MeetingHud.Instance || ExileController.Instance)
         {
@@ -1946,6 +1951,7 @@ class NetworkedPlayerInfoSerializePatch
 
     public static void Postfix(NetworkedPlayerInfo __instance)
     {
+        if (GameStates.IsFreePlay) return;
         if (__instance.PlayerName == CheckForEndVotingPatch.TempExileMsg)
         {
             __instance.PlayerName = LastName;

@@ -13,7 +13,7 @@ namespace TONE.Patches
         private static string region = "";
         public static void Prefix([HarmonyArgument(0)] Activity activity)
         {
-            if (activity == null) return;
+            if (activity == null || GameStates.IsFreePlay) return;
 
             var details = $"TONE v{Main.PluginDisplayVersion}";
             activity.Details = details;

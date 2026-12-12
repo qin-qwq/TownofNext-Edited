@@ -101,7 +101,7 @@ class RandomSpawn
     {
         public static bool Prefix(SpawnInMinigame __instance, [HarmonyArgument(0)] SpawnInMinigame.SpawnLocation spawnPoint)
         {
-            if (!AmongUsClient.Instance.AmHost)
+            if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay)
             {
                 return true;
             }

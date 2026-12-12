@@ -51,7 +51,7 @@ class PingTrackerUpdatePatch
 
             sb.Append($"\r\n").Append($"<color={pingcolor}>{ping} ms</size> <size=60%>Ping</size></color>  <color=#00a4ff>{((int)FPSGame).ToString()} <size=60%>FPS</size></color>  <color=#3aa675>{Utils.GetRegionName() + "</color>"}");
 
-            if (!GameStates.IsModHost)
+            if (!GameStates.IsModHost && !GameStates.IsFreePlay)
             {
                 //CheckIsModHost = true;
                 sb.Append($"\r\n{Utils.ColorString(Color.red, GetString("Warning.NoModHost"))}");

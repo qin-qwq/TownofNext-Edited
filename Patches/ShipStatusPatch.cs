@@ -48,7 +48,7 @@ public static class MessageReaderUpdateSystemPatch
             or SystemTypes.Decontamination3
             or SystemTypes.MedBay) return true;
 
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
 
         var amount = MessageReader.Get(reader).ReadByte();
         if (EAC.RpcUpdateSystemCheck(player, systemType, amount))
@@ -83,6 +83,7 @@ class UpdateSystemPatch
         [HarmonyArgument(1)] PlayerControl player,
         [HarmonyArgument(2)] byte amount)
     {
+        if (GameStates.IsFreePlay) return true;
         Logger.Msg($"SystemType: {systemType}, PlayerName: {player.GetNameWithRole().RemoveHtmlTags()}, amount: {amount}", "ShipStatus.UpdateSystem");
 
         if (RepairSender.enabled && AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
@@ -130,6 +131,7 @@ class UpdateSystemPatch
         [HarmonyArgument(1)] PlayerControl player,
         [HarmonyArgument(2)] byte amount)
     {
+        if (GameStates.IsFreePlay) return;
         Camouflage.CheckCamouflage();
 
         if (systemType == SystemTypes.Electrical && 0 <= amount && amount <= 4)
@@ -165,6 +167,7 @@ class ShipStatusCloseDoorsPatch
 {
     public static bool Prefix(/*ShipStatus __instance,*/ SystemTypes room)
     {
+        if (GameStates.IsFreePlay) return true;
         Logger.Info($"Trying to close the door in the room: {room}", "CloseDoorsOfType");
 
         bool allow;
@@ -184,6 +187,7 @@ class StartPatch
 {
     public static void Postfix(ShipStatus __instance)
     {
+        if (GameStates.IsFreePlay) return;
         Logger.CurrentMethod();
         Logger.Info("-----------Start of game-----------", "Phase");
 
@@ -272,7 +276,7 @@ class ShipStatusBeginPatch
     public static bool Prefix()
     {
         RpcSetTasksPatch.decidedCommonTasks.Clear();
-        if (GameStates.IsHideNSeek) return true;
+        if (GameStates.IsHideNSeek || GameStates.IsFreePlay) return true;
         return hasBegun;
     }
 
@@ -293,7 +297,7 @@ class ShipStatusSpawnPlayerPatch
     public static bool Prefix(ShipStatus __instance, PlayerControl player, int numPlayers, bool initialSpawn)
     {
         // Skip first spawn and modded clients
-        if (!AmongUsClient.Instance.AmHost || initialSpawn || !player.IsAlive()) return true;
+        if (!AmongUsClient.Instance.AmHost || initialSpawn || GameStates.IsFreePlay || !player.IsAlive()) return true;
 
         Vector2 direction = Vector2.up.Rotate((player.PlayerId - 1) * (360f / numPlayers));
         Vector2 position = __instance.MeetingSpawnCenter + direction * __instance.SpawnRadius + new Vector2(0.0f, 0.3636f);
@@ -312,7 +316,7 @@ class PolusShipStatusSpawnPlayerPatch
     public static bool Prefix(PolusShipStatus __instance, PlayerControl player, int numPlayers, bool initialSpawn)
     {
         // Skip first spawn and modded clients
-        if (!AmongUsClient.Instance.AmHost || initialSpawn || !player.IsAlive()) return true;
+        if (!AmongUsClient.Instance.AmHost || initialSpawn || GameStates.IsFreePlay || !player.IsAlive()) return true;
 
         int num1 = Mathf.FloorToInt(numPlayers / 2f);
         int num2 = player.PlayerId % 15;
@@ -340,7 +344,7 @@ class ShipStatusSerializePatch
     public static bool Prefix(ShipStatus __instance, [HarmonyArgument(0)] MessageWriter writer, [HarmonyArgument(1)] bool initialState, ref bool __result)
     {
         __result = false;
-        if (!AmongUsClient.Instance.AmHost) return true;
+        if (!AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return true;
         if (initialState) return true;
 
         // Original methods
