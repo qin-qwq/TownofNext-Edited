@@ -160,7 +160,7 @@ class RandomSpawn
     {
         if (!RandomSpawnMode.GetBool()) return false;
 
-        switch (Main.NormalOptions.MapId)
+        switch (Utils.GetActiveMapId())
         {
             case 0 or 3:
                 return RandomSpawnSkeld.GetBool();

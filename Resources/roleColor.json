@@ -278,5 +278,6 @@
   "Usurper": "#a9a9a9",
   "RFlagCapturer": "#ff0000",
   "BFlagCapturer": "#0000ff",
-  "FlagThief": "#a9a9a9"
+  "FlagThief": "#a9a9a9",
+  "NoiseAngel": "#e30096"
 }

@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using TONE.Modules;
 using TONE.Modules.Rpc;
 using TONE.Patches;
+using TONE.Roles._Ghosts_.Crewmate;
 using TONE.Roles.AddOns.Common;
 using TONE.Roles.AddOns.Crewmate;
 using TONE.Roles.AddOns.Impostor;
@@ -566,10 +567,14 @@ class RpcMurderPlayerPatch
 
         MurderResultFlags murderResultFlags = didSucceed ? MurderResultFlags.Succeeded : MurderResultFlags.FailedError | MurderResultFlags.DecisionByHost;
         var isViperKill = __instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance.IsAlive();
+        var isNoisemaker = NoiseAngel.HasNoise(target);
         if (AmongUsClient.Instance.AmClient)
         {
             if (isViperKill)
                 __instance.SetRole(RoleTypes.Viper, true);
+
+            if (isNoisemaker)
+                target.SetRole(RoleTypes.Noisemaker, true);
 
             __instance.MurderPlayer(target, murderResultFlags);
         }
@@ -605,12 +610,20 @@ class RpcMurderPlayerPatch
                 .EndRpc();
         }
 
+        if (isNoisemaker)
+        {
+            sender.StartRpc(target.NetId, RpcCalls.SetRole)
+                .Write((ushort)RoleTypes.Noisemaker)
+                .Write(true)
+                .EndRpc();
+        }
+
         sender.StartRpc(__instance.NetId, RpcCalls.MurderPlayer)
             .WriteNetObject(target)
             .Write((int)murderResultFlags)
             .EndRpc();
 
-        if (__instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance != target)
+        if (isViperKill && __instance != target)
         {
             foreach (var pc in Main.EnumeratePlayerControls())
             {

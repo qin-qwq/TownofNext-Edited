@@ -381,6 +381,8 @@ public class PlayerGameOptionsSender(PlayerControl player) : GameOptionsSender
             if (role.IsGhostRole())
                 AURoleOptions.GuardianAngelCooldown = Options.DefaultAngelCooldown.GetFloat();
 
+            AURoleOptions.NoisemakerAlertDuration = NoisemakerTONE.AlertDuration.GetInt();
+
             AURoleOptions.ViperDissolveTime = ViperTONE.ViperDissolveTime.GetInt(); // can't be desynced
 
             /*

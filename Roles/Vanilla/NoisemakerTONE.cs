@@ -16,7 +16,7 @@ internal class NoisemakerTONE : RoleBase
     //==================================================================\\
 
     private static OptionItem ImpostorAlert;
-    private static OptionItem AlertDuration;
+    public static OptionItem AlertDuration;
 
     public override void SetupCustomOption()
     {
@@ -39,8 +39,6 @@ internal class NoisemakerTONE : RoleBase
 
     public static void ApplyGameOptionsForOthers(PlayerControl player)
     {
-        AURoleOptions.NoisemakerAlertDuration = AlertDuration.GetInt();
-
         var playerRole = player.GetCustomRole();
         // When impostor alert is off, and player is desync crewamte, make impostor alert as true
         if (player.HasDesyncRole() && !playerRole.IsImpostorTeamV3() && !ImpostorAlert.GetBool())

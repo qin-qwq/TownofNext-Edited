@@ -919,6 +919,7 @@ public enum CustomRoles
     //Crewmate Ghost
     Ghastly,
     Hawk,
+    NoiseAngel,
     Warden,
 
     //Crewmate
