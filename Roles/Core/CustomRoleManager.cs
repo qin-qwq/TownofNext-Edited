@@ -127,7 +127,7 @@ public static class CustomRoleManager
 
         player.GetRoleClass()?.ApplyGameOptions(opt, player.PlayerId);
 
-        if (NoisemakerTONE.HasEnabled) NoisemakerTONE.ApplyGameOptionsForOthers(player);
+        if (CustomRoles.NoisemakerTONE.IsEnable()) NoisemakerTONE.ApplyGameOptionsForOthers(player);
         else AURoleOptions.NoisemakerImpostorAlert = true;
 
         if (DollMaster.HasEnabled && DollMaster.IsDoll(player.PlayerId))

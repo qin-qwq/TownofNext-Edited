@@ -1272,7 +1272,7 @@ public static class CustomRolesHelper
                     || pc.Is(CustomRoles.Imitator)
                 )
                     return false;
-                if ((pc.Is(Custom_Team.Impostor) && !Lovers.ImpCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Crewmate) && !Lovers.CrewCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Neutral) && !Lovers.NeutralCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Coven) && !Lovers.CovenCanBeInLove.GetBool()))
+                if (checkConditions && ((pc.Is(Custom_Team.Impostor) && !Lovers.ImpCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Crewmate) && !Lovers.CrewCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Neutral) && !Lovers.NeutralCanBeInLove.GetBool()) || (pc.Is(Custom_Team.Coven) && !Lovers.CovenCanBeInLove.GetBool())))
                     return false;
                 break;
 

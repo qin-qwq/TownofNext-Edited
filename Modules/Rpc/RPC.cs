@@ -67,6 +67,7 @@ public enum CustomRPC : byte // 176/255 USED
     SyncAbilityCD,
     BreakEmergencyButton,
     SendChannelMsg,
+    FlashColor,
 
     //Roles 
     SyncRoleSkill,
@@ -82,11 +83,11 @@ public enum CustomRPC : byte // 176/255 USED
     SendFireworkerState,
     SetCurrentDousingTarget,
     SetEvilTrackerTarget,
-    SetDrawPlayer,
 
     // BetterAmongUs (BAU) RPC, This is sent to allow other BAU users know who's using BAU!
     BetterCheck = 150,
 
+    SetDrawPlayer,
     SetCrewpostorTasksDone,
     SetCurrentDrawTarget,
     SyncJailerData,
@@ -448,6 +449,14 @@ internal class RPCHandlerPatch
                         var channel = (SendTargetPatch.SendTargets)number;
 
                         SendTargetPatch.GetChannel(__instance, msg, channel);
+                        break;
+                    }
+                case CustomRPC.FlashColor:
+                    {
+                        var color = reader.ReadColor();
+                        var duration = reader.ReadSingle();
+
+                        Utils.FlashColor(color, duration);
                         break;
                     }
                 case CustomRPC.SetBountyTarget:

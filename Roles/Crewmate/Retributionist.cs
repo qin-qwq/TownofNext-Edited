@@ -77,7 +77,7 @@ internal class Retributionist : RoleBase
         }
         int playerCount = Main.AllAlivePlayerControls.Count;
 
-        if (playerCount <= MinimumPlayersAliveToRetri.GetInt() && !pc.IsAlive())
+        if (playerCount < MinimumPlayersAliveToRetri.GetInt() && !pc.IsAlive())
         {
             pc.ShowInfoMessage(isUI, GetString("RetributionistKillTooManyDead"));
             return true;

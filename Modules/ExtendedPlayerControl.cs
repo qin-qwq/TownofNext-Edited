@@ -2199,4 +2199,16 @@ static class ExtendedPlayerControl
         var message = new RpcSetColorMessage(player.NetId, player.Data.NetId, colorId);
         RpcUtils.LateBroadcastReliableMessage(message);
     }
+
+    public static void RpcFlashColor(this PlayerControl player, Color color, float duration = 1f)
+    {
+        if (!AmongUsClient.Instance.AmHost || !player) return;
+
+        if (player.IsHost()) Utils.FlashColor(color, duration);
+        else if (player.IsNonHostModdedClient())
+        {
+            var message = new RpcFlashColor(PlayerControl.LocalPlayer.NetId, color, duration);
+            RpcUtils.LateSpecificSendMessage(message, player.GetClientId());
+        }
+    }
 }

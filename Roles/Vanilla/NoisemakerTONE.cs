@@ -8,8 +8,6 @@ internal class NoisemakerTONE : RoleBase
     //===========================SETUP================================\\
     public override CustomRoles Role => CustomRoles.NoisemakerTONE;
     private const int Id = 6230;
-    private static readonly HashSet<byte> playerIdList = [];
-    public static bool HasEnabled => playerIdList.Any();
 
     public override CustomRoles ThisRoleBase => CustomRoles.Noisemaker;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.CrewmateVanilla;
@@ -26,15 +24,6 @@ internal class NoisemakerTONE : RoleBase
         AlertDuration = IntegerOptionItem.Create(Id + 3, GeneralOption.NoisemakerBase_AlertDuration, new(1, 20, 1), 10, TabGroup.CrewmateRoles, false)
             .SetParent(Options.CustomRoleSpawnChances[CustomRoles.NoisemakerTONE])
             .SetValueFormat(OptionFormat.Seconds);
-    }
-
-    public override void Init()
-    {
-        playerIdList.Clear();
-    }
-    public override void Add(byte playerId)
-    {
-        playerIdList.Add(playerId);
     }
 
     public static void ApplyGameOptionsForOthers(PlayerControl player)

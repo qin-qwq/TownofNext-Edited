@@ -1,3 +1,4 @@
+using TONE.Roles.AddOns.Common;
 using TONE.Roles.Core;
 using static TONE.Translator;
 
@@ -24,7 +25,10 @@ internal class Revenant : RoleBase
         var role = killer.GetCustomRole();
         if (role.IsTNA()) return false;
 
-        target.RpcSetCustomRoleV2(role, true, true);
+        target.GetRoleClass()?.OnRemove(target.PlayerId);
+        target.RpcSetCustomRole(role);
+        if (Lovers.GetLoverId(target) != killer.PlayerId) target.RpcChangeRoleBasis(role);
+        target.GetRoleClass()?.OnAdd(target.PlayerId);
 
         if (killer.GetBetrayalAddon() != CustomRoles.NotAssigned)
             target.RpcSetCustomRole(addon);

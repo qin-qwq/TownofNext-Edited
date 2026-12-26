@@ -244,7 +244,7 @@ internal class Doomsayer : RoleBase
             else if (DoesNotSuicideWhenMisguessing.GetBool() && guesser.PlayerId == target.PlayerId)
             {
                 guesser.ShowInfoMessage(isUI, GetString("DoomsayerNotCorrectlyGuessRole"));
-                if (guesser.IsHost()) FlashColor(GetRoleColor(CustomRoles.Doomsayer));
+                guesser.RpcFlashColor(GetRoleColor(CustomRoles.Doomsayer));
 
                 if (MisguessRolePrevGuessRoleUntilNextMeeting.GetBool())
                 {
@@ -317,7 +317,6 @@ internal class Doomsayer : RoleBase
                 var targetRole = target.GetCustomRole();
                 if (Illusionist.IsCovIllusioned(target.PlayerId)) targetRole = CustomRolesHelper.AllRoles.Where(role => role.IsEnable() && !role.IsAdditionRole() && role.IsCrewmate()).ToList().RandomElement();
                 else if (Illusionist.IsNonCovIllusioned(target.PlayerId)) targetRole = CustomRolesHelper.AllRoles.Where(role => role.IsEnable() && !role.IsAdditionRole() && role.IsCoven()).ToList().RandomElement();
-                else if (target.Is(CustomRoles.Narc)) targetRole = CustomRoles.Sheriff;
                 else if (Lich.IsCursed(target)) targetRole = CustomRoles.Lich;
                 var rand = IRandom.Instance;
                 List<CustomRoles> roleList = [];

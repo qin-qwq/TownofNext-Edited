@@ -116,7 +116,11 @@ internal class BountyHunter : RoleBase
 
         return true;
     }
-    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => ChangeTimer.Clear();
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
+    {
+        ChangeTimer.Clear();
+        if (_Player) _Player.ResetKillCooldown();
+    }
     public override void OnFixedUpdate(PlayerControl player, bool lowLoad, long nowTime, int timerLowLoad)
     {
         if (!ChangeTimer.TryGetValue(player.PlayerId, out var timer)) return;

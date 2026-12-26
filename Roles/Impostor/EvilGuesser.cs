@@ -101,7 +101,7 @@ internal class EvilGuesser : RoleBase
         {
             guesser.ShowInfoMessage(isUI, GetString("SafeGuessNotCorrectlyGuessRole"));
             guesser.RpcRemoveAbilityUse();
-            if (guesser.IsHost()) Utils.FlashColor(Utils.GetRoleColor(CustomRoles.EvilGuesser));
+            guesser.RpcFlashColor(Utils.GetRoleColor(CustomRoles.EvilGuesser));
 
             if (MisguessRolePrevGuessRoleUntilNextMeeting.GetBool())
             {

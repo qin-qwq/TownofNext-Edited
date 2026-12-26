@@ -590,7 +590,7 @@ internal class ChatCommands
         Utils.SendMessage(Des, playerId, title, noReplay: true);
 
         // Show role settings
-        Utils.SendMessage("", playerId, Conf.ToString(), noReplay: true);
+        Utils.SendMessage("", playerId, Conf.ToString(), noReplay: true, ShouldSplit: true);
         return;
     }
     public static void OnReceiveChat(PlayerControl player, string text, out bool canceled)
@@ -1044,7 +1044,7 @@ internal class ChatCommands
         Conf.Clear().Append($"<color=#ffffff>" + $"<size={Csize}>" + Setting + cleared + "</size>" + "</color>");
 
         Utils.SendMessage(Des, lp.PlayerId, title, noReplay: true);
-        Utils.SendMessage("", lp.PlayerId, Conf.ToString(), noReplay: true);
+        Utils.SendMessage("", lp.PlayerId, Conf.ToString(), noReplay: true, ShouldSplit: true);
 
         var subRoles = Main.PlayerStates[lp.PlayerId].SubRoles.ToArray();
         if (subRoles.Length == 0) return;
@@ -1821,7 +1821,7 @@ internal class ChatCommands
         }
 
         string tagName = string.Join(" ", args.Skip(3)).Trim();
-        if (string.IsNullOrWhiteSpace(tagName) || tagName.Contains('\r') || tagName.Contains('\n'))
+        if (string.IsNullOrWhiteSpace(tagName) || tagName.Contains('\r') || tagName.Contains('\n') || tagName.Contains("<br>"))
         {
             Utils.SendMessage(GetString("Message.AddTagHelp"), player.PlayerId);
             return;

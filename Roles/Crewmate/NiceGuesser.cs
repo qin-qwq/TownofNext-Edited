@@ -99,7 +99,7 @@ internal class NiceGuesser : RoleBase
         {
             guesser.ShowInfoMessage(isUI, GetString("SafeGuessNotCorrectlyGuessRole"));
             guesser.RpcRemoveAbilityUse();
-            if (guesser.IsHost()) Utils.FlashColor(Utils.GetRoleColor(CustomRoles.NiceGuesser));
+            guesser.RpcFlashColor(Utils.GetRoleColor(CustomRoles.NiceGuesser));
 
             if (MisguessRolePrevGuessRoleUntilNextMeeting.GetBool())
             {

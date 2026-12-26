@@ -1,4 +1,5 @@
 using TONE.Roles.Core;
+using TONE.Roles.Coven;
 using TONE.Roles.Crewmate;
 using TONE.Roles.Impostor;
 using TONE.Roles.Neutral;
@@ -81,6 +82,7 @@ public static class AbilityTimeManager
             CustomRoles.Dreamer => (int)Dreamer.FantasyCooldown.GetFloat(),
             CustomRoles.NiceHacker => (int)NiceHacker.HackerCooldown.GetFloat(),
             CustomRoles.Fury => (int)Fury.AngryCooldown.GetFloat(),
+            CustomRoles.Necromancer => (int)Necromancer.AbilityCooldown.GetFloat(),
             CustomRoles.CGrenadier => (int)CGrenadier.AbilityCooldown.GetFloat(),
             CustomRoles.Robber => CopsAndRobbers.RobberJailbreakCooldown.GetInt(),
             CustomRoles.Disguiser => (int)Disguiser.AbilityCooldown.GetFloat(),
@@ -104,6 +106,7 @@ public static class AbilityTimeManager
             CustomRoles.Dreamer => (int)Dreamer.FantasyDuration.GetFloat(),
             CustomRoles.NiceHacker => (int)NiceHacker.HackerDuration.GetFloat(),
             CustomRoles.Fury => (int)Fury.AngryDuration.GetFloat(),
+            CustomRoles.Necromancer => (int)Necromancer.AbilityDuration.GetFloat(),
             CustomRoles.CGrenadier => (int)CGrenadier.AbilityDuration.GetFloat(),
             CustomRoles.Disguiser => (int)Disguiser.AbilityDuration.GetFloat(),
             _ => -20

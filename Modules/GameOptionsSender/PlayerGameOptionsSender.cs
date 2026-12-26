@@ -350,9 +350,6 @@ public class PlayerGameOptionsSender(PlayerControl player) : GameOptionsSender
             if (GameStates.IsNormalGame) AURoleOptions.SetOpt(opt);
             else if (GameStates.IsHideNSeek) return opt;
 
-            PlayerState state = Main.PlayerStates[player.PlayerId];
-            opt.BlackOut(state.IsBlackOut);
-
             CustomRoles role = player.GetCustomRole();
             RoleTypes roleTypes = player.GetCustomRole().GetRoleTypes();
 
@@ -401,6 +398,9 @@ public class PlayerGameOptionsSender(PlayerControl player) : GameOptionsSender
             {
                 AURoleOptions.PlayerSpeedMod = Mathf.Clamp(speed, -10f, 10f);
             }
+
+            PlayerState state = Main.PlayerStates[player.PlayerId];
+            opt.BlackOut(state.IsBlackOut);
 
             state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
 

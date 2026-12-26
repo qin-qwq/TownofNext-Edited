@@ -1,4 +1,5 @@
 using AmongUs.GameOptions;
+using TONE.Modules;
 using TONE.Roles.AddOns.Common;
 using TONE.Roles.Core;
 using TONE.Roles.Crewmate;
@@ -23,8 +24,8 @@ internal class Necromancer : CovenManager
     //private static OptionItem CanVent;
     //private static OptionItem HasImpostorVision;
     private static OptionItem RevengeTime;
-    private static OptionItem AbilityDuration;
-    private static OptionItem AbilityCooldown;
+    public static OptionItem AbilityDuration;
+    public static OptionItem AbilityCooldown;
     public static OptionItem PreventKillerButtoning;
 
     public static PlayerControl Killer = null;
@@ -39,8 +40,6 @@ internal class Necromancer : CovenManager
     }
     private static readonly Dictionary<byte, List<CustomRoles>> UsedRoles = [];
     private static readonly Dictionary<byte, List<CustomRoles>> OldAddons = [];
-    private static float AbilityTimer;
-    private static bool canUseAbility;
 
     public override void SetupCustomOption()
     {
@@ -65,8 +64,6 @@ internal class Necromancer : CovenManager
         tempKillTimer = 0;
         UsedRoles.Clear();
         OldAddons.Clear();
-        canUseAbility = false;
-        AbilityTimer = 0;
     }
     public override void Add(byte playerId)
     {
@@ -125,14 +122,10 @@ internal class Necromancer : CovenManager
             return false;
         }
     }
-    public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
-    {
-        return string.Format(GetString(GeneralOption.AbilityCooldown.ToString()) + ": {0:F0}s / {1:F0}s", AbilityTimer, AbilityCooldown.GetFloat());
-    }
     public override void UnShapeShiftButton(PlayerControl nm)
     {
         if (!nm) return;
-        if (!canUseAbility)
+        if (nm.HasAbilityCD())
         {
             nm.Notify(GetString("NecromancerCooldownNotDone"));
             return;
@@ -205,8 +198,7 @@ internal class Necromancer : CovenManager
         nm.RpcGuardAndKill(nm);
         nm.Notify(string.Format(GetString("CopyCatRoleChange"), Utils.GetRoleName(CustomRoles.Necromancer)));
         UsedRoles[nm.PlayerId].Add(role);
-        canUseAbility = false;
-        AbilityTimer = 0;
+        nm.RpcAddAbilityCD(includeDuration: true);
         Logger.Info($"Reverted Role for {nm.GetRealName()}", "Necromancer");
     }
 
@@ -250,14 +242,6 @@ internal class Necromancer : CovenManager
             (role == CustomRoles.Executioner && Executioner.KnowTargetRole.GetBool()) ||
             (role == CustomRoles.Doctor && Doctor.VisibleToEveryoneOpt.GetBool());
     }
-    public override void OnFixedUpdate(PlayerControl player, bool lowLoad, long nowTime, int timerLowLoad)
-    {
-        if (AbilityTimer < AbilityCooldown.GetFloat())
-        {
-            AbilityTimer += Time.fixedDeltaTime;
-        }
-        else canUseAbility = true;
-    }
     public static string NecromancerReminder(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         if (Main.PlayerStates[seen.PlayerId].IsNecromancer && !seen.Is(CustomRoles.Necromancer) && !seer.IsAlive() && seen.IsAlive())
@@ -268,7 +252,6 @@ internal class Necromancer : CovenManager
     }
     public static void UnAfterMeetingTasks()
     {
-        AbilityTimer = 0;
         foreach (var nm in Main.EnumeratePlayerControls().Where(x => Main.PlayerStates[x.PlayerId].IsNecromancer))
         {
             if (nm.GetCustomRole() != CustomRoles.Necromancer)

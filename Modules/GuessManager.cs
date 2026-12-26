@@ -275,7 +275,7 @@ public static class GuessManager
                 if (Medic.IsProtected(target.PlayerId) && !Medic.GuesserIgnoreShield.GetBool())
                 {
                     pc.ShowInfoMessage(isUI, GetString("GuessShielded"));
-                    if (pc.IsHost()) Utils.FlashColor(Utils.GetRoleColor(CustomRoles.Medic));
+                    pc.RpcFlashColor(Utils.GetRoleColor(CustomRoles.Medic));
                     return true;
                 }
                 if (NarcManager.CheckBlockGuesses(pc, target, isUI)) return true;
