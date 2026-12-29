@@ -454,7 +454,7 @@ internal class Jackal : RoleBase
     {
         //if (!AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsMeeting || !pc) return false;
-        if (!pc.Is(CustomRoles.Jackal) && !pc.Is(CustomRoles.Sidekick) && !pc.Is(CustomRoles.Recruit)) return false;
+        if (!pc.Is(CustomRoles.Jackal) && !pc.Is(CustomRoles.Sidekick) && !pc.Is(CustomRoles.Recruit) || Main.PlayerStates[pc.PlayerId].IsNecromancer) return false;
         if (!EnableJackalChannel.GetBool()) return false;
         if (!pc.IsAlive()) return false;
         msg = msg.ToLower().Trim();

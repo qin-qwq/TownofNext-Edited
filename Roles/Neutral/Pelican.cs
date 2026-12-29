@@ -183,9 +183,9 @@ internal class Pelican : RoleBase
                 Main.AllPlayerSpeed[tar] = Main.AllPlayerSpeed[tar] - 0.5f + originalSpeed[tar];
                 ReportDeadBodyPatch.CanReport[tar] = true;
                 if (target.IsTransformedNeutralApocalypse()) continue;
+                tar.SetDeathReason(PlayerState.DeathReason.Eaten);
                 target.RpcExileV3();
                 target.SetRealKiller(killer);
-                tar.SetDeathReason(PlayerState.DeathReason.Eaten);
                 Logger.Info($"{killer.GetRealName()} 消化了 {target.GetRealName()}", "Pelican");
             }
             eatenList[pc.Key].Clear();

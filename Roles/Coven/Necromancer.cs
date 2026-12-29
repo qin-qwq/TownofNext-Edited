@@ -180,7 +180,7 @@ internal class Necromancer : CovenManager
     }
     private static void RevertRole(PlayerControl nm, CustomRoles role)
     {
-        if (nm == null) return;
+        if (!nm) return;
         if (nm.GetCustomRole() != CustomRoles.Necromancer)
         {
             nm.GetRoleClass()?.OnRemove(nm.PlayerId);
@@ -195,10 +195,10 @@ internal class Necromancer : CovenManager
         OldAddons[nm.PlayerId].Clear();
         nm.ResetKillCooldown();
         nm.SyncSettings();
-        nm.RpcGuardAndKill(nm);
+        nm.SetKillCooldown();
         nm.Notify(string.Format(GetString("CopyCatRoleChange"), Utils.GetRoleName(CustomRoles.Necromancer)));
         UsedRoles[nm.PlayerId].Add(role);
-        nm.RpcAddAbilityCD(includeDuration: true);
+        nm.RpcAddAbilityCD();
         Logger.Info($"Reverted Role for {nm.GetRealName()}", "Necromancer");
     }
 

@@ -2633,6 +2633,14 @@ internal class ChatCommands
                 LastUpload = Utils.GetTimeStamp();
                 Main.Instance.StartCoroutine(DownloadPreset(player, args[2]));
                 break;
+            case "save":
+            case "保存":
+                SavePreset(player);
+                break;
+            case "local":
+            case "本地":
+                LoadPreset(player);
+                break;
         }
     }
 
@@ -2831,11 +2839,42 @@ internal class ChatCommands
         Utils.SendMessage(GetString("PresetDownloadSuccess"), player.PlayerId);
     }
 
+    public static void SavePreset(PlayerControl player)
+    {
+        string f = !OperatingSystem.IsWindows() ? $"{Main.Path}/TONE-Preset/" : $"{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)}/TONE-Preset/";
+        string filename = $"{f}Options.json";
+        if (!Directory.Exists(f)) Directory.CreateDirectory(f);
+        FileInfo file = new(Path.Combine(@$"{Main.Path}/TONE-DATA/SaveData/", "Options.json"));
+        file.CopyTo(@filename);
+
+        HudManager.Instance?.Chat?.AddChat(player, GetString("Message.PresetfileSaved"));
+    }
+
+    public static void LoadPreset(PlayerControl player)
+    {
+        string f = @$"{Main.Path}/TONE-DATA/SaveData/";
+        string filename = $"{f}Options.json";
+        string t = !OperatingSystem.IsWindows() ? $"{Main.Path}/TONE-Preset/" : $"{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)}/TONE-Preset/";
+        if (Directory.Exists(f) && Directory.Exists(t))
+        {
+            FileInfo file = new(Path.Combine(t, "Options.json"));
+            file.CopyTo(@filename, overwrite: true);
+
+            OptionSaver.Load();
+
+            HudManager.Instance?.Chat?.AddChat(player, GetString("Message.PresetfileLoaded"));
+        }
+        else
+        {
+            HudManager.Instance?.Chat?.AddChat(player, GetString("Message.PresetfileNotExists"));
+        }
+    }
+
     private static bool ImpostorChannel(PlayerControl pc, string msg, bool check = true)
     {
         //if (!AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsMeeting || !pc) return false;
-        if (!pc.GetCustomRole().IsImpostor()) return false;
+        if (!pc.GetCustomRole().IsImpostor() || Main.PlayerStates[pc.PlayerId].IsNecromancer) return false;
         if (!Options.EnableImpostorChannel.GetBool()) return false;
         if (!pc.IsAlive()) return false;
         msg = msg.ToLower().Trim();

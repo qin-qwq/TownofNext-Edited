@@ -169,9 +169,9 @@ internal class AbyssBringer : RoleBase
                 SendConsumedRPC(id, blackHole);
                 Notify();
 
+                nearestPlayer.SetDeathReason(PlayerState.DeathReason.Consumed);
                 nearestPlayer.RpcExileV3();
                 nearestPlayer.SetRealKiller(_Player);
-                nearestPlayer.SetDeathReason(PlayerState.DeathReason.Consumed);
 
                 if (despawnMode == DespawnMode.After1PlayerEaten)
                 {

@@ -104,30 +104,31 @@ internal partial class Pyrophoric : RoleBase
         if (UsePets.GetBool()) return CustomButton.Get("Ignite");
         return null;
     }
-    public override void AfterMeetingTasks()
+    public override void OnCheckForEndVoting(PlayerState.DeathReason deathReason, params byte[] exileIds)
     {
         if (Revenge)
         {
-            var pcList = Main.EnumerateAlivePlayerControls().Where(pc => !Medic.IsProtected(pc.PlayerId) && !pc.GetCustomRole().IsTNA() && !pc.Is(CustomRoles.Necromancer) && !pc.Is(CustomRoles.PunchingBag) && !pc.Is(CustomRoles.Solsticer) && !(pc.Is(CustomRoles.Mini) && Mini.Age < 18)).ToList();
+            var pcList = Main.EnumerateAlivePlayerControls().Where(pc => pc.PlayerId != _Player.PlayerId && !Medic.IsProtected(pc.PlayerId) && !pc.GetCustomRole().IsTNA() &&
+                !pc.Is(CustomRoles.Necromancer) && !pc.Is(CustomRoles.PunchingBag) && !pc.Is(CustomRoles.Solsticer) && !(pc.Is(CustomRoles.Mini) && Mini.Age < 18) &&
+                !Main.AfterMeetingDeathPlayers.ContainsKey(pc.PlayerId)).ToList();
+
             if (pcList.Any())
             {
                 PlayerControl re = pcList.RandomElement();
-                re.SetDeathReason(PlayerState.DeathReason.Revenge);
-                re.RpcExileV3();
                 re.SetRealKiller(_Player);
+                CheckForEndVotingPatch.TryAddAfterMeetingDeathPlayers(PlayerState.DeathReason.Revenge, [re.PlayerId]);
                 Revenge = false;
             }
         }
         if (InPyrophoric)
         {
-            if (_Player.IsAlive())
+            if (_Player && _Player.IsAlive())
             {
                 _Player.RpcRemoveAbilityUse();
                 if (_Player.GetAbilityUseLimit() <= 0)
                 {
-                    _Player.RpcExileV3();
-                    _Player.SetDeathReason(PlayerState.DeathReason.Torched);
                     _Player.SetRealKiller(_Player);
+                    CheckForEndVotingPatch.TryAddAfterMeetingDeathPlayers(PlayerState.DeathReason.Torched, [_Player.PlayerId]);
                 }
             }
         }
@@ -140,14 +141,15 @@ internal partial class Pyrophoric : RoleBase
         if (!InPyrophoric) return;
         if (isSuicide || !killer || !target) return;
 
-        killer.RpcMurderPlayer(killer);
         killer.SetDeathReason(PlayerState.DeathReason.Torched);
+        killer.RpcMurderPlayer(killer);
         killer.SetRealKiller(target);
     }
     public override void CheckExile(NetworkedPlayerInfo exiled, ref bool DecidedWinner, bool isMeetingHud, ref string name)
     {
         if (!PyrophoricCanRevenge.GetBool()) return;
         if (!InPyrophoric) return;
+        if (!isMeetingHud) return;
 
         name += string.Format(GetString("SomeoneMissing"));
         Revenge = true;

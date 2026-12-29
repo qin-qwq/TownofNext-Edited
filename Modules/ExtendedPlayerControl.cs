@@ -276,12 +276,12 @@ static class ExtendedPlayerControl
     }
     public static void RpcExileV3(this PlayerControl player)
     {
-        Main.PlayerStates[player.PlayerId].SetDead();
-
         if (player.Is(CustomRoles.Susceptible))
         {
             Susceptible.CallEnabledAndChange(player);
         }
+
+        Main.PlayerStates[player.PlayerId].SetDead();
 
         player.Exiled();
         var message = new RpcExiled(player.NetId);

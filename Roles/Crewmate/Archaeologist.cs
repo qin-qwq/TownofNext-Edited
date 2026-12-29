@@ -25,7 +25,15 @@ internal class Archaeologist : RoleBase
 
     private static List<CustomRoles> addons = [];
     private static readonly Dictionary<byte, HashSet<byte>> SlateRoles = [];
-    private static SystemTypes CurrentActiveSabotage = SystemTypes.Hallway;
+    private static readonly SystemTypes[] SabotageSystems =
+    [
+        SystemTypes.Reactor,
+        SystemTypes.Laboratory,
+        SystemTypes.HeliSabotage,
+        SystemTypes.LifeSupp,
+        SystemTypes.Comms,
+        SystemTypes.Electrical,
+    ];
 
     public static OptionItem VentCooldown;
     private static OptionItem InvisDuration;
@@ -37,13 +45,12 @@ internal class Archaeologist : RoleBase
     private static OptionItem TalismanDuration;
     private static OptionItem CurseKillCooldown;
 
-    private static byte AntiqueID = 251;
-    private static bool FixNextSabo = false;
-    private static bool IsProtected = false;
-    private static bool HasGrail = false;
-    private static bool LifeConnection = false;
-    private static float Votes = 0;
-
+    private byte AntiqueID = 251;
+    private bool FixNextSabo = false;
+    private bool IsProtected = false;
+    private bool HasGrail = false;
+    private bool LifeConnection = false;
+    private float Votes = 0;
 
     public override void SetupCustomOption()
     {
@@ -208,6 +215,8 @@ internal class Archaeologist : RoleBase
                 if (randomPlayer == null)
                 {
                     player.Notify(GetString("TaskManager_FailCompleteRandomTasks"));
+
+                    break;
                 }
 
                 var allNotCompletedTasks = randomPlayer.Data.Tasks.ToArray().Where(pcTask => !pcTask.Complete).ToList();
@@ -237,8 +246,8 @@ internal class Archaeologist : RoleBase
                 break;
             case 11: // 牺牲匕首 - 牺牲自己，为内鬼增加负面效果，为船员增加正面效果
                 player.RpcGuardAndKill();
-                player.RpcMurderPlayer(player);
                 player.SetDeathReason(PlayerState.DeathReason.Sacrifice);
+                player.RpcMurderPlayer(player);
                 foreach (var target in Main.EnumerateAlivePlayerControls().Where(x => x.IsPlayerImpostorTeam() || x.IsPlayerNeutralTeam() || x.IsPlayerCovenTeam()))
                 {
                     target.Notify(GetString("AnAncienCurseAffectsYou"));
@@ -440,7 +449,7 @@ internal class Archaeologist : RoleBase
         }
         return true;
     }
-    public override bool KnowRoleTarget(PlayerControl seer, PlayerControl target) => seer.Is(CustomRoles.Archaeologist) && SlateRoles[seer.PlayerId].Contains(target.PlayerId);
+    public override bool KnowRoleTarget(PlayerControl seer, PlayerControl target) => seer.Is(CustomRoles.Archaeologist) && SlateRoles.TryGetValue(seer.PlayerId, out var list) && list.Contains(target.PlayerId);
 
     public void RandomAntique()
     {
@@ -516,56 +525,44 @@ internal class Archaeologist : RoleBase
         SendRPC(player);
     }
 
-    public static void FixAllSabotage()
+    public void FixAllSabotage()
     {
-        if (!FixNextSabo || CurrentActiveSabotage == SystemTypes.Hallway) return;
-        FixNextSabo = false;
-        var shipStatusDisabled = ShipStatus.Instance;
-        switch (CurrentActiveSabotage)
+        if (!FixNextSabo) return;
+
+        var ship = ShipStatus.Instance;
+
+        if (!ship) return;
+
+        foreach (var system in SabotageSystems)
         {
-            case SystemTypes.Reactor:
-            case SystemTypes.Laboratory:
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 16);
-                break;
-            case SystemTypes.HeliSabotage:
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 16);
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 17);
-                break;
-            case SystemTypes.LifeSupp:
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 66);
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 67);
-                break;
-            case SystemTypes.Comms:
-                var mapId = Utils.GetActiveMapId();
+            if (!Utils.IsActive(system)) continue;
 
-                shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 16);
-                if (mapId is 1 or 5) // Mira HQ or The Fungle
-                    shipStatusDisabled.RpcUpdateSystem(CurrentActiveSabotage, 17);
-                break;
-            case SystemTypes.Electrical:
-                var __instance = ShipStatus.Instance.Systems[SystemTypes.Electrical].CastFast<SwitchSystem>();
-                __instance.ActualSwitches = 0;
-                __instance.ExpectedSwitches = 0;
-                __instance.IsDirty = true;
-
-                Logger.Info($"Archaeologist instant - fix-lights", "SwitchSystem");
-                break;
-        }
-        CurrentActiveSabotage = SystemTypes.Hallway;
-    }
-
-    public static void OnSabotageCall(SystemTypes systemType)
-    {
-        if (!Main.MeetingIsStarted
-            && systemType is
-                SystemTypes.HeliSabotage or
-                SystemTypes.Laboratory or
-                SystemTypes.Reactor or
-                SystemTypes.LifeSupp or
-                SystemTypes.Comms or
-                SystemTypes.Electrical)
-        {
-            CurrentActiveSabotage = systemType;
+            switch (system)
+            {
+                case SystemTypes.Reactor:
+                case SystemTypes.Laboratory:
+                    ship.RpcUpdateSystem(system, 16);
+                    break;
+                case SystemTypes.HeliSabotage:
+                    ship.RpcUpdateSystem(system, 16);
+                    ship.RpcUpdateSystem(system, 17);
+                    break;
+                case SystemTypes.LifeSupp:
+                    ship.RpcUpdateSystem(system, 66);
+                    ship.RpcUpdateSystem(system, 67);
+                    break;
+                case SystemTypes.Comms:
+                    ship.RpcUpdateSystem(system, 16);
+                    if (Utils.GetActiveMapId() is 1 or 5) // Mira HQ or The Fungle
+                        ship.RpcUpdateSystem(system, 17);
+                    break;
+                case SystemTypes.Electrical:
+                    var sw = ship.Systems[SystemTypes.Electrical].CastFast<SwitchSystem>();
+                    sw.ActualSwitches = sw.ExpectedSwitches;
+                    sw.IsDirty = true;
+                    break;
+            }
+            Logger.Info($"Archaeologist fixed {system}", "Archaeologist");
         }
     }
 }

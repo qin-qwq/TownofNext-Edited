@@ -126,9 +126,9 @@ internal class Sacrifist : CovenManager
             Logger.Info($"{pc.GetRealName()} Started Sacrifice", "Sacrifist");
             if (HasNecronomicon(pc))
             {
+                pc.SetDeathReason(PlayerState.DeathReason.Suicide);
                 pc.RpcMurderPlayer(pc);
                 pc.SetRealKiller(pc);
-                pc.SetDeathReason(PlayerState.DeathReason.Suicide);
                 Logger.Info($"{pc.GetRealName()} Ultimate Sacrifice", "Sacrifist");
                 var covList = Main.EnumerateAlivePlayerControls().Where(x => x.Is(Custom_Team.Coven) || x.Is(CustomRoles.Enchanted));
                 foreach (var cov in covList)

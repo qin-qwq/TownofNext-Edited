@@ -431,9 +431,9 @@ internal class Famine : RoleBase
                 var target = tar.GetPlayer();
                 var killer = pc.Key.GetPlayer();
                 if (killer == null || target == null) continue;
+                tar.SetDeathReason(PlayerState.DeathReason.Starved);
                 target.RpcExileV3();
                 target.SetRealKiller(killer);
-                tar.SetDeathReason(PlayerState.DeathReason.Starved);
                 Logger.Info($"{killer.GetRealName()} has starved {target.GetRealName()}", "Famine");
             }
         }

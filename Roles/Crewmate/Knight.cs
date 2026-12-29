@@ -133,6 +133,7 @@ internal class Requiter : RoleBase
         if (inMeeting || isSuicide) return;
         killer.RpcRemoveAbilityUse();
         target.SetDeathReason(PlayerState.DeathReason.Retribution);
+        Main.PlayerStates[target.PlayerId].SetDead();
     }
 
     public override void SetAbilityButtonText(HudManager hud, byte id)

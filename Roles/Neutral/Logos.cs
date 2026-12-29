@@ -183,11 +183,11 @@ internal class Logos : RoleBase
         }
         foreach (var player in Main.EnumerateAlivePlayerControls().Where(x => x.Is(CustomRoles.Philosopher)))
         {
+            player.SetDeathReason(PlayerState.DeathReason.Philosophy);
             if (inMeeting) player.RpcExileV3();
             else player.RpcMurderPlayer(player);
 
             player.SetRealKiller(killer);
-            player.SetDeathReason(PlayerState.DeathReason.Philosophy);
         }
     }
 
@@ -198,10 +198,10 @@ internal class Logos : RoleBase
 
         foreach (var pc in Main.EnumerateAlivePlayerControls().Where(x => x.Is(CustomRoles.Philosopher)))
         {
+            pc.SetDeathReason(PlayerState.DeathReason.Philosophy);
             pc.RpcExileV3();
 
             pc.SetRealKiller(player);
-            pc.SetDeathReason(PlayerState.DeathReason.Philosophy);
         }
     }
 

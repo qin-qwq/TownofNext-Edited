@@ -5078,6 +5078,9 @@
   "NoiseAngel": "噪音天使",
   "NoiseAngelInfo": "目标被杀时发出警报",
   "NoiseAngelInfoLong": "(船员阵营 [幽灵]):\n噪音天使可以短暂放出噪音影响其他活着的船员。把握好时机就能让伪装者杀掉受害者时发出噪音。真是万幸！",
+  "Message.PresetfileSaved": "预设文件已成功保存到桌面上了",
+  "Message.PresetfileLoaded": "预设文件已成功加载了",
+  "Message.PresetfileNotExists": "桌面上还没有预设文件",
 
   "Achievement.Completed": "<#fad101>成就已解锁</color>",
   "Achievement.Incomplete": "<#ff0000>成就待解锁</color>",

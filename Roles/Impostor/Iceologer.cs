@@ -79,9 +79,9 @@ internal class Iceologer : RoleBase
         if (FreezePlayer.Contains(target.PlayerId) && player.RpcCheckAndMurder(target, true) && FreezeFatal.GetBool())
         {
             player.KillFlash();
+            target.SetDeathReason(PlayerState.DeathReason.Ice);
             target.RpcMurderPlayer(target);
             target.SetRealKiller(player);
-            target.SetDeathReason(PlayerState.DeathReason.Ice);
             return false;
         }
         FreezePlayer.Add(target.PlayerId);

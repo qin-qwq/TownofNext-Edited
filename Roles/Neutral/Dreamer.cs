@@ -85,9 +85,9 @@ internal class Dreamer : RoleBase
         killer.RpcGuardAndKill(target);
         killer.SetKillCooldown();
 
+        target.SetDeathReason(PlayerState.DeathReason.Drained);
         target.RpcMurderPlayer(target);
         target.SetRealKiller(killer);
-        target.SetDeathReason(PlayerState.DeathReason.Drained);
         return false;
     }
 

@@ -116,9 +116,6 @@ class UpdateSystemPatch
 
         player.GetRoleClass()?.UpdateSystem(__instance, systemType, amount, player);
 
-        if (CustomRoles.Archaeologist.HasEnabled())
-            Archaeologist.OnSabotageCall(systemType);
-
         if (Quizmaster.HasEnabled)
             Quizmaster.OnSabotageCall(systemType);
 

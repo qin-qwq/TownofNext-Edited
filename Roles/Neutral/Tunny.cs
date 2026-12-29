@@ -59,8 +59,8 @@ internal class Tunny : RoleBase
         MoveTime[player.PlayerId] -= Time.fixedDeltaTime;
         if (MoveTime[player.PlayerId] <= 0 && NowPosition[player.PlayerId] == player.GetCustomPosition())
         {
-            player.RpcMurderPlayer(player);
             player.SetDeathReason(PlayerState.DeathReason.Suffocate);
+            player.RpcMurderPlayer(player);
         }
     }
 

@@ -226,9 +226,9 @@ internal class Sniper : RoleBase
             else
                 phantom.SetKillCooldown();
 
+            selectedTarget.SetDeathReason(PlayerState.DeathReason.Sniped);
             selectedTarget.RpcMurderPlayer(selectedTarget);
             selectedTarget.SetRealKiller(phantom);
-            selectedTarget.SetDeathReason(PlayerState.DeathReason.Sniped);
 
             Logger.Info($"{selectedTarget?.Data?.PlayerName} 被 {phantom?.Data?.PlayerName} 狙击", "Sniper");
         }
@@ -311,8 +311,11 @@ internal class Sniper : RoleBase
         {
             var snipedTarget = targets.OrderBy(c => c.Value).First().Key;
             snipeTarget[sniperId] = snipedTarget.PlayerId;
-            snipedTarget.CheckMurder(snipedTarget);
+            var prevDeathReason = snipedTarget.GetDeathReason();
             snipedTarget.SetDeathReason(PlayerState.DeathReason.Sniped);
+            snipedTarget.CheckMurder(snipedTarget);
+            if (!Main.PlayerStates[snipedTarget.PlayerId].IsDead)
+                snipedTarget.SetDeathReason(prevDeathReason);
 
             if (!Options.DisableShieldAnimations.GetBool())
                 sniper.RpcGuardAndKill();
