@@ -8,7 +8,7 @@ internal class NoiseAngel : RoleBase
     //===========================SETUP================================\\
     public override CustomRoles Role => CustomRoles.NoiseAngel;
     private const int Id = 35100;
-
+    public override bool IsExperimental => true;
     public override CustomRoles ThisRoleBase => CustomRoles.GuardianAngel;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.CrewmateGhosts;
     //==================================================================\\

@@ -252,7 +252,7 @@ internal class ChatCommands
         var cancelVal = "";
         Main.isChatCommand = true;
         Logger.Info(text, "SendChat");
-        if ((Options.NewHideMsg.GetBool() || Blackmailer.HasEnabled) && AmongUsClient.Instance.AmHost) // Blackmailer.ForBlackmailer.Contains(PlayerControl.LocalPlayer.PlayerId)) && PlayerControl.LocalPlayer.IsAlive())
+        if (SendTargetPatch.SendTarget == SendTargetPatch.SendTargets.Default && (Options.NewHideMsg.GetBool() || Blackmailer.HasEnabled) && AmongUsClient.Instance.AmHost) // Blackmailer.ForBlackmailer.Contains(PlayerControl.LocalPlayer.PlayerId)) && PlayerControl.LocalPlayer.IsAlive())
         {
             ChatManager.SendMessage(PlayerControl.LocalPlayer, text);
         }
@@ -2906,7 +2906,7 @@ internal class ChatCommands
             return;
         }
 
-        Main.EnumerateAlivePlayerControls().Where(x => x.GetCustomRole().IsImpostor())
+        Main.EnumerateAlivePlayerControls().Where(x => x.GetCustomRole().IsImpostor() && !Main.PlayerStates[x.PlayerId].IsNecromancer)
             .Do(x => Utils.SendMessage(Utils.ColorString(Utils.GetRoleColor(CustomRoles.ImpostorTONE), msg), title: Utils.ColorString(Utils.GetRoleColor(CustomRoles.ImpostorTONE), $"{GetString("MessageFromImpostor")} ~ <size=1.25>{pc.GetRealName(clientData: true)}</size>"), sendTo: x.PlayerId, noReplay: true));
     }
 

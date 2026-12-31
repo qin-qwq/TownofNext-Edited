@@ -120,6 +120,9 @@ internal partial class Pyrophoric : RoleBase
                 Revenge = false;
             }
         }
+    }
+    public override void AfterMeetingTasks()
+    {
         if (InPyrophoric)
         {
             if (_Player && _Player.IsAlive())
@@ -127,8 +130,9 @@ internal partial class Pyrophoric : RoleBase
                 _Player.RpcRemoveAbilityUse();
                 if (_Player.GetAbilityUseLimit() <= 0)
                 {
+                    _Player.SetDeathReason(PlayerState.DeathReason.Torched);
                     _Player.SetRealKiller(_Player);
-                    CheckForEndVotingPatch.TryAddAfterMeetingDeathPlayers(PlayerState.DeathReason.Torched, [_Player.PlayerId]);
+                    _Player.RpcExileV3();
                 }
             }
         }

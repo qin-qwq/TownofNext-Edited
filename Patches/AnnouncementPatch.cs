@@ -161,7 +161,7 @@ public class ModNews
             .Select(e =>
             {
                 var s = e.GetString() ?? "";
-                return s.StartsWith("## ") ? $"\n<b>{s[3..]}</b>" : s;
+                return s.StartsWith("## ") ? $"<b>{s[3..]}</b>" : s;
             })
             .ToArray();
             return string.Join("\n", parts);

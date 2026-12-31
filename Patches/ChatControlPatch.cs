@@ -108,13 +108,14 @@ public static class SendTargetPatch
                 return localPlayer.Is(CustomRoles.Lovers) && Lovers.PrivateChat.GetBool();
 
             case SendTargets.Imp:
-                return localPlayer.GetCustomRole().IsImpostor() && Options.EnableImpostorChannel.GetBool();
+                return localPlayer.GetCustomRole().IsImpostor() && !Main.PlayerStates[localPlayer.PlayerId].IsNecromancer && Options.EnableImpostorChannel.GetBool();
 
             case SendTargets.Coven:
                 return localPlayer.GetCustomRole().IsCoven() && Options.EnableCovenChannel.GetBool();
 
             case SendTargets.Jackal:
-                return (localPlayer.Is(CustomRoles.Jackal) || localPlayer.Is(CustomRoles.Sidekick) || localPlayer.Is(CustomRoles.Recruit)) && Jackal.EnableJackalChannel.GetBool();
+                return (localPlayer.Is(CustomRoles.Jackal) || localPlayer.Is(CustomRoles.Sidekick) || localPlayer.Is(CustomRoles.Recruit)) && !Main.PlayerStates[localPlayer.PlayerId].IsNecromancer &&
+                        Jackal.EnableJackalChannel.GetBool();
 
             case SendTargets.Jailer:
                 return (localPlayer.Is(CustomRoles.Jailer) || Jailer.IsTarget(localPlayer.PlayerId)) && Jailer.EnableJailerChannel.GetBool();

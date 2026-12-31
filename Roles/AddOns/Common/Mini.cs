@@ -1,3 +1,4 @@
+using System;
 using AmongUs.GameOptions;
 using Hazel;
 using TONE.Modules.Rpc;
@@ -21,7 +22,7 @@ public class Mini : IAddon
     public static OptionItem EveryoneCanKnowMini;
     private static OptionItem CountMeetingTime;
     private static OptionItem UpDateAge;
-    private static OptionItem CanWin;
+    private static OptionItem NiceMiniAfterDeath;
     private static OptionItem MiniSpeed;
 
     public static int Age = new();
@@ -29,6 +30,14 @@ public class Mini : IAddon
     //private static int GrowUp = new();
     private static long LastFixedUpdate = new();
     private static bool misguessed = false;
+
+    [Obfuscation(Exclude = true)]
+    enum AfterDeathMode
+    {
+        None,
+        SnatchesWin,
+        EveryoneDied,
+    }
 
     public void SetupCustomOption()
     {
@@ -38,7 +47,7 @@ public class Mini : IAddon
         EveryoneCanKnowMini = BooleanOptionItem.Create(Id + 102, "EveryoneCanKnowMini", true, TabGroup.Addons, false).SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini]);
         UpDateAge = BooleanOptionItem.Create(Id + 114, "UpDateAge", true, TabGroup.Addons, false).SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini]);
         CountMeetingTime = BooleanOptionItem.Create(Id + 116, "CountMeetingTime", true, TabGroup.Addons, false).SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini]);
-        CanWin = BooleanOptionItem.Create(Id + 117, "NiceMiniCanWin", true, TabGroup.Addons, false).SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini]);
+        NiceMiniAfterDeath = StringOptionItem.Create(Id + 117, "NiceMiniAfterDeath", Enum.GetNames<AfterDeathMode>(), 0, TabGroup.Addons, false).SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini]);
         MiniSpeed = FloatOptionItem.Create(Id + 10, "MiniSpeed", new(0.25f, 5f, 0.25f), 2.0f, TabGroup.Addons, false)
             .SetParent(Options.CustomRoleSpawnChances[CustomRoles.Mini])
             .SetValueFormat(OptionFormat.Multiplier);
@@ -86,12 +95,30 @@ public class Mini : IAddon
         if (Age >= 18) return;
 
         //Check if nice mini is dead
-        if (player.Is(CustomRoles.Mini) && !player.IsAlive() && player.IsPlayerCrewmateTeam() && CanWin.GetBool())
+        if (player.Is(CustomRoles.Mini) && !player.IsAlive() && player.IsPlayerCrewmateTeam() && NiceMiniAfterDeath.GetInt() > 0)
         {
             if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default && !CustomWinnerHolder.CheckForConvertedWinner(player.PlayerId))
             {
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.NiceMini);
-                CustomWinnerHolder.WinnerIds.Add(player.PlayerId);
+                if (NiceMiniAfterDeath.GetInt() == 1)
+                {
+                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.NiceMini);
+                    CustomWinnerHolder.WinnerIds.Add(player.PlayerId);
+                }
+                else
+                {
+                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
+
+                    foreach (var pc in Main.EnumeratePlayerControls())
+                    {
+                        if (pc.IsAlive() && pc != player)
+                        {
+                            pc.SetDeathReason(PlayerState.DeathReason.Retribution);
+                            Main.PlayerStates[pc.PlayerId].SetDead();
+                            pc.RpcMurderPlayer(pc);
+                            pc.SetRealKiller(player);
+                        }
+                    }
+                }
             }
             // â†‘ This code will show the mini winning player on the checkout screen, Tommy you shouldn't comment it out!
         } //Is there any need to check this 30 times a second?
@@ -192,7 +219,7 @@ public class Mini : IAddon
     public static void CheckExile(NetworkedPlayerInfo exiled, ref bool DecidedWinner, bool isMeetingHud, ref string name)
     {
         var mini = GetPlayerById(exiled.PlayerId);
-        if (mini != null && mini.Is(CustomRoles.Mini) && Age < 18 && mini.IsPlayerCrewmateTeam() && CanWin.GetBool())
+        if (mini && mini.Is(CustomRoles.Mini) && Age < 18 && mini.IsPlayerCrewmateTeam() && NiceMiniAfterDeath.GetInt() > 0)
         {
             if (!CustomWinnerHolder.CheckForConvertedWinner(exiled.PlayerId))
             {
@@ -202,8 +229,26 @@ public class Mini : IAddon
                 }
                 else
                 {
-                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.NiceMini);
-                    CustomWinnerHolder.WinnerIds.Add(exiled.PlayerId);
+                    if (NiceMiniAfterDeath.GetInt() == 1)
+                    {
+                        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.NiceMini);
+                        CustomWinnerHolder.WinnerIds.Add(exiled.PlayerId);
+                    }
+                    else
+                    {
+                        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
+
+                        foreach (var pc in Main.EnumeratePlayerControls())
+                        {
+                            if (pc.IsAlive() && pc != mini)
+                            {
+                                pc.SetDeathReason(PlayerState.DeathReason.Retribution);
+                                Main.PlayerStates[pc.PlayerId].SetDead();
+                                pc.RpcMurderPlayer(pc);
+                                pc.SetRealKiller(mini);
+                            }
+                        }
+                    }
                 }
                 DecidedWinner = true;
             }

@@ -400,7 +400,7 @@ public class PlayerGameOptionsSender(PlayerControl player) : GameOptionsSender
             }
 
             PlayerState state = Main.PlayerStates[player.PlayerId];
-            opt.BlackOut(state.IsBlackOut);
+            if (state.IsBlackOut) opt.BlackOut(true);
 
             state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
 

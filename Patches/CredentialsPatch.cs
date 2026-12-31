@@ -198,6 +198,14 @@ class VersionShowerStartPatch
                 SpecialEventText.color = col;
             }
         }
+        if (Main.IsNewYear)
+        {
+            SpecialEventText.text = $"Happy New Year!";
+            if (Utils.TryParseHtmlString(Main.ModColor, out var col))
+            {
+                SpecialEventText.color = col;
+            }
+        }
     }
 }
 // From TONX/Patches/AccountManagerPatch.cs, by KARPED1EM

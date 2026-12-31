@@ -567,7 +567,7 @@ class RpcMurderPlayerPatch
 
         MurderResultFlags murderResultFlags = didSucceed ? MurderResultFlags.Succeeded : MurderResultFlags.FailedError | MurderResultFlags.DecisionByHost;
         var isViperKill = __instance.GetCustomRole().GetRoleTypes() == RoleTypes.Viper && didSucceed && __instance.IsAlive();
-        var isNoisemaker = NoiseAngel.HasNoise(target);
+        var isNoisemaker = NoiseAngel.HasNoise(target) && didSucceed;
         if (AmongUsClient.Instance.AmClient)
         {
             if (isViperKill)

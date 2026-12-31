@@ -16,6 +16,7 @@ public class dbConnect
 
     private const string ApiUrl = "https://raw.githubusercontent.com/qin-qwq/TONE-Record/main";
     private const string FallBackUrl = "https://ghproxy.net/https://raw.githubusercontent.com/qin-qwq/TONE-Record/main";
+    private const string TONEUrl = "https://api.tone2.top";
 
     public static IEnumerator Init()
     {
@@ -141,7 +142,7 @@ public class dbConnect
         return apiToken;
     }
 
-    private static IEnumerator GetRoleTable()
+    public static IEnumerator GetRoleTable()
     {
         var tempUserType = new Dictionary<string, string>(); // Create a temporary dictionary
         string apiToken = GetToken();
@@ -151,7 +152,7 @@ public class dbConnect
             yield return null;
         }
 
-        string[] apiUrls = [ApiUrl, FallBackUrl];
+        string[] apiUrls = [TONEUrl, TONEUrl];
         int maxAttempts = !InitOnce ? 4 : 2;
         int attempt = 0;
         bool success = false;
@@ -174,23 +175,25 @@ public class dbConnect
                     foreach (var user in userList)
                     {
                         var userData = user;
-                        if (!DevManager.IsDevUser(userData["friendcode"].ToString()))
+                        var fc = userData["friendcode"].ToString();
+                        if (DevManager.IsDevUser(fc))
                         {
-                            DevManager.DevUserList.Add(new(
-                                code: userData["friendcode"].ToString(),
-                                color: userData["color"].ToString(),
-                                tag: ToAutoTranslate(userData["overhead_tag"]),
-                                userType: userData["type"].ToString(),
-                                isUp: userData["isUP"].GetInt32() == 1,
-                                isDev: userData["isDev"].GetInt32() == 1,
-                                deBug: userData["debug"].GetInt32() == 1,
-                                colorCmd: userData["colorCmd"].GetInt32() == 1,
-                                upName: userData["name"].ToString()));
+                            DevManager.DevUserList.RemoveAll(u => u.Code == fc);
                         }
-                        tempUserType[userData["friendcode"].ToString()] = userData["type"].ToString(); // Store the data in the temporary dictionary
-                        if (DevManager.IsDevUser(userData["friendcode"].ToString()) && !tempUserType.ContainsKey(userData["friendcode"].ToString()))
+                        DevManager.DevUserList.Add(new(
+                            code: fc,
+                            color: userData["color"].ToString(),
+                            tag: ToAutoTranslate(userData["overhead_tag"]),
+                            userType: userData["type"].ToString(),
+                            isUp: userData["isUP"].GetInt32() == 1,
+                            isDev: userData["isDev"].GetInt32() == 1,
+                            deBug: userData["debug"].GetInt32() == 1,
+                            colorCmd: userData["colorCmd"].GetInt32() == 1,
+                            upName: userData["name"].ToString()));
+                        tempUserType[fc] = userData["type"].ToString(); // Store the data in the temporary dictionary
+                        if (DevManager.IsDevUser(fc) && !tempUserType.ContainsKey(fc))
                         {
-                            DevManager.DevUserList.Remove(DevManager.GetDevUser(userData["friendcode"].ToString()));
+                            DevManager.DevUserList.Remove(DevManager.GetDevUser(fc));
                         }
                     }
                     if (tempUserType.Count > 1)

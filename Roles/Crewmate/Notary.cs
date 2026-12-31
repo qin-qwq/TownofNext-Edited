@@ -15,7 +15,6 @@ internal class Notary : RoleBase
     //===========================SETUP================================\\
     public override CustomRoles Role => CustomRoles.Notary;
     private const int Id = 34700;
-    public override bool IsExperimental => true;
     public override CustomRoles ThisRoleBase => CustomRoles.Crewmate;
     public override Custom_RoleType ThisRoleType => Custom_RoleType.CrewmatePower;
     //==================================================================\\
